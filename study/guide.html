@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nanochat 단계별 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f7f8; --paper-2:#fafbfc; --card:#ffffff; --ink:#1f2328; --muted:#59616a;
+  --line:#e1e4e8; --teal:#2f5d62; --teal-ink:#24494d; --teal-soft:#e1eeec;
+  --orange:#b9561f; --orange-soft:#f8e4d8; --ochre:#5b6f9a; --ochre-soft:#e4e9f5;
+  --grey-soft:#eceef1; --radius:14px;
+  --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --serif:"Nanum Myeongjo","AppleMyungjo",serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.72;word-break:keep-all}
+a{color:var(--teal-ink)}
+code,.mono{font-family:var(--mono);font-size:.88em}
+p code,li code,dd code,td code{background:var(--grey-soft);padding:.08em .35em;border-radius:5px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;z-index:50}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px;border-radius:6px}
+
+.layout{display:grid;grid-template-columns:288px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:26px 18px 30px;border-right:1px solid var(--line);background:var(--paper-2)}
+.brand{font-family:var(--serif);font-weight:800;font-size:1.15rem;line-height:1.35;margin:0 0 4px}
+.brand-sub{color:var(--muted);font-size:.84rem;margin:0 0 18px}
+.progress{margin:0 0 18px}
+.progress-track{height:10px;background:var(--grey-soft);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--ochre));transition:width .35s ease}
+.progress-label{display:flex;justify-content:space-between;font-size:.84rem;color:var(--muted);margin-top:6px}
+.nav{list-style:none;padding:0;margin:0}
+.nav a{display:grid;grid-template-columns:28px 1fr 18px;gap:8px;align-items:center;padding:7px 8px;border-radius:9px;text-decoration:none;color:var(--ink);font-size:.93rem;line-height:1.35}
+.nav a:hover{background:var(--grey-soft)}
+.nav a.current{background:var(--teal-soft);font-weight:700}
+.nav .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:.8rem;border:1.5px solid var(--teal);color:var(--teal-ink);background:var(--card)}
+.nav a.done .n{background:var(--teal);color:#fff}
+.nav .tick{color:var(--teal);font-weight:700;visibility:hidden}
+.nav a.done .tick{visibility:visible}
+.side-actions{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.linkbtn{background:none;border:1px dashed var(--line);color:var(--muted);border-radius:9px;padding:7px 10px;font:inherit;font-size:.84rem;cursor:pointer;text-align:left}
+.linkbtn:hover{border-color:var(--muted)}
+
+main{min-width:0;padding:0 clamp(18px,4vw,52px) 120px}
+.wrap{max-width:1040px;margin:0 auto}
+.hero{position:relative;margin:26px 0 0;border-radius:22px;overflow:hidden;background:#f1f2f3;box-shadow:0 1px 0 var(--line),0 20px 50px -30px rgba(20,30,40,.3)}
+.hero img{display:block;width:100%;height:auto}
+.hero-text{position:absolute;inset:0 auto 0 0;width:min(44%,470px);padding:clamp(20px,3.4vw,44px);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(250,250,251,.96) 0%,rgba(250,250,251,.92) 78%,rgba(250,250,251,0) 100%)}
+.eyebrow{font-family:var(--mono);font-size:.78rem;letter-spacing:.02em;color:var(--teal-ink);margin:0 0 8px}
+h1{font-family:var(--serif);font-weight:800;font-size:clamp(1.6rem,2.7vw,2.3rem);line-height:1.25;margin:0 0 14px}
+.lead{font-size:1.02rem;color:#3a3f45;margin:0 0 20px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:1.5px solid var(--teal);color:var(--teal-ink);background:var(--card);text-decoration:none;font-weight:600;font-size:.92rem;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--teal-soft)}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-ink)}
+.btn.small{padding:6px 12px;font-size:.85rem}
+@media (max-width:1100px){.hero-text{position:static;width:auto;padding:22px;background:none}}
+
+h2{font-family:var(--serif);font-weight:800;font-size:clamp(1.4rem,2.4vw,1.9rem);line-height:1.3;margin:0}
+h3{font-size:1.02rem;margin:0 0 10px}
+.block{margin-top:56px}
+.intro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.intro-grid .card p{margin:0}
+.intro-grid b{display:block;font-family:var(--serif);font-size:1.05rem;margin-bottom:4px}
+
+.pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:16px}
+.pipe-node{flex:1 1 130px;min-width:120px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit;transition:transform .15s ease,border-color .15s}
+.pipe-node:hover,.pipe-node[aria-pressed="true"]{border-color:var(--teal);transform:translateY(-2px)}
+.pipe-node .t{font-weight:700;display:block}
+.pipe-node .c{font-family:var(--mono);font-size:.74rem;color:var(--muted);display:block;margin-top:2px}
+.pipe-node.extra{border-style:dashed}
+.pipe-arrow{align-self:center;color:var(--muted)}
+.pipe-detail{margin-top:12px;background:var(--paper-2);border-radius:12px;padding:12px 16px;border:1px solid var(--line);min-height:76px}
+.pipe-detail p{margin:0}
+
+.step{margin-top:72px;scroll-margin-top:20px}
+.step-head{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.step-num{width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:1.45rem}
+.done-toggle{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;border:1.5px solid var(--teal);border-radius:999px;padding:7px 14px;cursor:pointer;background:var(--card);user-select:none}
+.done-toggle input{width:18px;height:18px;accent-color:var(--teal)}
+.done-toggle.on{background:var(--teal);color:#fff}
+.goal{font-size:1.05rem;margin:16px 0 0}
+.figure{margin:20px 0 0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+.figure img{display:block;width:100%;height:auto}
+.figure figcaption{background:var(--paper-2);padding:8px 14px;font-size:.86rem;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.grid2>*,.two-col>*,.tracer>*,.form>*,.intro-grid>*,.runtime>*,.rules>*,.loop>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.card ol,.card ul{margin:0;padding-left:1.2em}
+.card li{margin:4px 0}
+.card.todo h3::before{content:"▶ ";color:var(--teal)}
+.refs{list-style:none;padding:0!important}
+.refs li{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px dashed var(--line)}
+.refs li:last-child{border-bottom:0}
+.refs a{font-family:var(--mono);font-size:.86rem;font-weight:600}
+.refs span{font-size:.9rem;color:var(--muted)}
+.cmd{font-family:var(--mono);font-size:.82rem;background:#1f2328;color:#e8ecef;border-radius:10px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:8px 0 0}
+
+.lab{margin-top:20px;background:#fff;border:1.5px solid var(--teal);border-radius:18px;padding:18px 20px 20px;box-shadow:0 14px 30px -26px rgba(20,40,50,.5)}
+.lab-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:baseline;margin-bottom:12px}
+.lab-head h3{margin:0;font-family:var(--serif);font-size:1.15rem}
+.lab-tag{font-family:var(--mono);font-size:.74rem;color:#fff;background:var(--teal);padding:3px 9px;border-radius:99px}
+.lab-note{font-size:.9rem;color:var(--muted);margin:10px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:4px 0 12px}
+.controls label{display:flex;align-items:center;gap:8px;font-size:.92rem}
+.controls input[type=range]{width:min(220px,46vw);accent-color:var(--teal)}
+.seg{display:inline-flex;border:1.5px solid var(--teal);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--teal-ink);padding:6px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--teal)}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.val{font-family:var(--mono);font-weight:600;min-width:3.2em;display:inline-block}
+textarea,input[type=text],input[type=number]{font:inherit;font-size:.95rem;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper-2);color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical;font-family:var(--mono);font-size:.9rem}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:0}
+.facts div{background:var(--paper-2);border-radius:10px;padding:9px 12px;border:1px solid var(--line)}
+.facts dt{font-size:.78rem;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:700;font-family:var(--mono);font-size:.92rem}
+.facts small{display:block;font-family:var(--sans);font-weight:400;color:var(--muted);font-size:.76rem}
+.stack{display:flex;height:22px;border-radius:7px;overflow:hidden;margin-top:12px;border:1px solid var(--line)}
+.stack span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;margin-top:6px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.meter{position:relative;height:16px;background:var(--grey-soft);border-radius:99px;margin-top:8px;overflow:hidden}
+.meter b{position:absolute;inset:0 auto 0 0;background:var(--orange);border-radius:99px}
+
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end}
+.chip{font-family:var(--mono);font-size:.84rem;padding:3px 7px;border-radius:7px;border:1.5px solid transparent;background:var(--teal-soft);color:var(--ink);white-space:pre;line-height:1.4;cursor:default}
+.chip.byte{background:var(--ochre-soft)}
+.chip.c0{background:#dbe7e5}.chip.c1{background:#f6dfcc}.chip.c2{background:#e4e9f5}.chip.c3{background:#e3dcef}.chip.c4{background:#dcebd6}.chip.c5{background:#f2d9de}
+.chip.hot{border-color:var(--ink)}
+.chip.special{background:#1f2328;color:#e8ecef}
+.chip.m1{background:var(--orange-soft);border-color:var(--orange)}
+.chip.m0{background:var(--grey-soft);color:#6b737c}
+.chip.m0.special{background:#59606a;color:#e6e9ec}
+.chip button{all:unset}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem;margin-top:10px}
+.stats b{font-family:var(--mono)}
+table.mini{border-collapse:collapse;font-size:.86rem;width:100%;margin-top:10px}
+table.mini th,table.mini td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+table.mini th{color:var(--muted);font-weight:600}
+.two-col{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+
+.shift{display:grid;gap:6px}
+.shift .row{display:grid;grid-template-columns:72px repeat(var(--n),minmax(0,1fr));gap:4px;align-items:center}
+.shift .lbl{font-size:.82rem;color:var(--muted);font-family:var(--mono)}
+.shift .cell{font-family:var(--mono);font-size:.82rem;text-align:center;padding:6px 2px;border-radius:8px;background:var(--grey-soft);border:1.5px solid transparent;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shift .cell.in{background:var(--teal-soft)}
+.shift .cell.tg{background:var(--orange-soft)}
+.shift .cell.seen{outline:2px solid var(--teal)}
+.shift .cell.hot{border-color:var(--ink);font-weight:700}
+.shift .cell.dim{opacity:.35}
+
+.mask{display:grid;gap:3px;margin-top:6px}
+.mask .h{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:center;overflow:hidden;white-space:nowrap}
+.mask .rh{font-family:var(--mono);font-size:.74rem;text-align:right;padding-right:6px;white-space:nowrap;overflow:hidden}
+.mask .m{aspect-ratio:1;border-radius:5px;background:var(--grey-soft);border:0;padding:0;cursor:pointer}
+.mask .m.ok{background:var(--teal)}
+.mask .m.win{background:#9dbfba}
+.mask .m.focus{box-shadow:0 0 0 2px var(--ochre) inset}
+.mask .m.rowdim{opacity:.35}
+
+.tracer{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px}
+.tracer ol{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px}
+.tracer li button{width:100%;text-align:left;font:inherit;font-size:.9rem;padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.tracer li button[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft);font-weight:700}
+.tracer li button .s{font-family:var(--mono);font-size:.76rem;color:var(--muted);white-space:nowrap}
+.tracer .detail{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.shape{display:inline-block;font-family:var(--mono);font-weight:700;background:var(--ink);color:var(--paper);padding:4px 10px;border-radius:8px;margin:4px 0 8px}
+.tensor{display:flex;gap:4px;align-items:flex-end;margin:6px 0 10px;flex-wrap:wrap}
+.tensor span{display:block;background:var(--teal);opacity:.85;border-radius:3px}
+
+.blocks{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.blocks span{width:22px;height:22px;border-radius:5px;background:var(--teal);display:grid;place-items:center;color:#fff;font-size:.66rem;font-family:var(--mono)}
+.blocks span.opt{background:var(--orange)}
+
+.timeline{position:relative;height:46px;margin:18px 0 8px}
+.timeline .track{position:absolute;left:0;right:0;top:16px;height:14px;background:var(--grey-soft);border-radius:99px;overflow:hidden}
+.timeline .keep{position:absolute;top:0;bottom:0;left:0;background:var(--teal)}
+.timeline .lost{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--orange),var(--orange) 5px,#e7a77f 5px,#e7a77f 10px)}
+.timeline .tick{position:absolute;top:8px;width:2px;height:30px;background:var(--ink)}
+.timeline .tick.bad{background:var(--orange)}
+.timeline .tick-l{position:absolute;top:38px;font-family:var(--mono);font-size:.7rem;transform:translateX(-50%);color:var(--muted)}
+.timeline .cut{position:absolute;top:0;font-size:1rem;transform:translateX(-50%)}
+.verdict{border-left:4px solid var(--teal);padding:8px 12px;background:var(--paper-2);border-radius:0 10px 10px 0;margin-top:22px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.rules div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper-2);font-size:.9rem}
+.rules b{display:block;margin-bottom:2px}
+
+.runtime{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.runtime .box{border-radius:12px;padding:12px 14px;border:1.5px solid var(--line);background:var(--paper-2);transition:opacity .3s,filter .3s}
+.runtime .box.gone{opacity:.32;filter:grayscale(1)}
+.runtime ul{margin:6px 0 0;padding-left:1.1em;font-family:var(--mono);font-size:.82rem}
+
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar-row{display:grid;grid-template-columns:86px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:.88rem}
+.bar-row .w{font-family:var(--mono)}
+.bar-row .track{height:18px;background:var(--grey-soft);border-radius:6px;overflow:hidden}
+.bar-row .fill{height:100%;background:var(--teal);border-radius:6px;transition:width .25s}
+.bar-row.cut .fill{background:#c5cbd1}
+.bar-row .p{font-family:var(--mono);font-size:.8rem;text-align:right}
+
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.samples button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--grey-soft);font:inherit;font-weight:700;cursor:pointer}
+.samples button.ok{background:var(--orange-soft);border-color:var(--orange);color:var(--orange)}
+.adv{display:flex;align-items:center;gap:4px;height:120px;margin-top:12px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);position:relative}
+.adv .zero{position:absolute;left:0;right:0;top:50%;border-top:1.5px solid var(--ink)}
+.adv .col{flex:1;height:100%;position:relative}
+.adv .col b{position:absolute;left:12%;right:12%;border-radius:4px}
+.adv .col b.pos{bottom:50%;background:var(--orange)}
+.adv .col b.neg{top:50%;background:#8f979f}
+
+svg text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+
+.kv{display:grid;gap:6px;margin-top:8px}
+.out-pre{font-family:var(--mono);font-size:.82rem;background:#1f2328;color:#e8ecef;border-radius:12px;padding:14px;white-space:pre-wrap;margin:10px 0 0;max-height:360px;overflow:auto}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted)}
+.form .wide{grid-column:1/-1}
+
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px;counter-reset:loop}
+.loop div{position:relative;background:var(--paper-2);border:1.5px solid var(--teal);border-radius:14px;padding:12px;font-size:.9rem}
+.loop div b{display:block;font-family:var(--serif);font-size:1rem}
+.loop div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:var(--teal);font-weight:700}
+
+.check{margin-top:16px}
+.check ul{list-style:none;padding:0;margin:0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.check input{margin-top:6px;width:17px;height:17px;accent-color:var(--teal);flex:none}
+.check label{cursor:pointer}
+.check code{word-break:break-all}
+
+details{margin-top:12px;border-radius:var(--radius);border:1px solid var(--line);background:var(--card)}
+details>summary{cursor:pointer;padding:11px 16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"+";font-family:var(--mono);color:var(--teal);width:14px}
+details[open]>summary::before{content:"−"}
+details .body{padding:0 18px 14px}
+details .body p{margin:6px 0}
+details.recall{background:#eef4f2;border-color:#c9dcd8}
+details.recall>summary{color:var(--teal-ink)}
+details.stuck{background:#fdf4ef;border-color:#f0d9cc}
+details.stuck>summary{color:var(--orange)}
+details.stuck dt{font-family:var(--mono);font-size:.84rem;font-weight:600;margin-top:8px}
+details.stuck dd{margin:2px 0 0}
+
+footer{margin-top:90px;padding-top:20px;border-top:2px solid var(--ink);font-size:.9rem;color:var(--muted)}
+footer ul{padding-left:1.1em}
+
+@media (max-width:1060px){.grid2,.two-col,.tracer{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.loop{grid-template-columns:1fr 1fr}.loop div::after{display:none}}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:sticky;top:0;height:auto;z-index:20;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}
+  .brand-sub,.side-actions{display:none}
+  .brand{font-size:.98rem}
+  .nav{display:flex;overflow-x:auto;gap:4px}
+  .nav a{grid-template-columns:26px auto;white-space:nowrap}
+  .nav .tick{display:none}
+  .progress{margin:6px 0 8px}
+  .intro-grid,.runtime,.form{grid-template-columns:1fr}
+  .step-head{grid-template-columns:auto 1fr}
+  .done-toggle{grid-column:1/-1;justify-self:start}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="layout">
+<aside class="sidebar" aria-label="진행 단계">
+  <p class="brand">nanochat 단계별 가이드</p>
+  <p class="brand-sub">speedrun.sh 순서 · Colab GPU 1장</p>
+  <div class="progress">
+    <div class="progress-track" role="progressbar" aria-label="완료한 단계" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label"><span id="progress-text">0 / 11 단계 완료</span><span id="progress-pct">0%</span></div>
+  </div>
+  <ol class="nav" id="nav">
+    <li><a href="#s0" data-nav="0"><span class="n">0</span><span>실험 설정</span><span class="tick">✓</span></a></li>
+    <li><a href="#s1" data-nav="1"><span class="n">1</span><span>소스와 환경</span><span class="tick">✓</span></a></li>
+    <li><a href="#s2" data-nav="2"><span class="n">2</span><span>데이터와 토크나이저</span><span class="tick">✓</span></a></li>
+    <li><a href="#s3" data-nav="3"><span class="n">3</span><span>모델 코드 읽기</span><span class="tick">✓</span></a></li>
+    <li><a href="#s4" data-nav="4"><span class="n">4</span><span>GPU와 checkpoint</span><span class="tick">✓</span></a></li>
+    <li><a href="#s5" data-nav="5"><span class="n">5</span><span>사전학습과 평가</span><span class="tick">✓</span></a></li>
+    <li><a href="#s6" data-nav="6"><span class="n">6</span><span>SFT와 평가</span><span class="tick">✓</span></a></li>
+    <li><a href="#s7" data-nav="7"><span class="n">7</span><span>RL</span><span class="tick">✓</span></a></li>
+    <li><a href="#s8" data-nav="8"><span class="n">8</span><span>RL 이후 평가</span><span class="tick">✓</span></a></li>
+    <li><a href="#s9" data-nav="9"><span class="n">9</span><span>채팅</span><span class="tick">✓</span></a></li>
+    <li><a href="#s10" data-nav="10"><span class="n">10</span><span>다음 실험</span><span class="tick">✓</span></a></li>
+  </ol>
+  <div class="side-actions">
+    <button class="linkbtn" type="button" id="reset-progress">진행 기록 초기화</button>
+  </div>
+</aside>
+
+<main id="main">
+<div class="wrap">
+
+<header class="hero">
+  <img src="assets/hero.webp" width="1600" height="900" alt="작업대 위에서 층층이 쌓인 판으로 빛나는 작은 두뇌 모형을 조립하는 사람. 옆에 학습용 두루마리 더미와 그래픽카드, 설계 스케치가 놓여 있다.">
+  <div class="hero-text">
+    <p class="eyebrow">karpathy/nanochat · 커밋 92d63d4</p>
+    <h1>nanochat을 순서대로 직접 돌려 보는 가이드</h1>
+    <p class="lead">저자가 기준으로 삼는 <code>runs/speedrun.sh</code> 순서대로 토크나이저부터 채팅까지 진행한다. 단계마다 실행할 노트북 셀, 읽을 코드, 직접 조작하는 시각화, CME295 복습 메모가 있다.</p>
+    <div class="btns">
+      <a class="btn primary" href="#s0">0단계부터 시작</a>
+      <a class="btn" href="colab_nanochat.ipynb" download>노트북 파일</a>
+      <a class="btn" href="https://drive.google.com/drive/folders/1m4cbxSK2Ij_VNOa0VLhsmv62fWmTcHDj" target="_blank" rel="noopener">Drive 폴더</a>
+    </div>
+  </div>
+</header>
+
+<section class="block" aria-labelledby="flow-title">
+  <h2 id="flow-title">전체 흐름</h2>
+  <p>단계를 누르면 실행하는 명령과 Drive에 남는 결과물이 보인다. 점선은 speedrun.sh에 없지만 저장소에 있는 추가 단계다.</p>
+  <div class="pipeline" id="pipeline">
+    <button class="pipe-node" type="button" data-pipe="0"><span class="t">데이터</span><span class="c">nanochat.dataset</span></button><span class="pipe-arrow" aria-hidden="true">→</span>
+    <button class="pipe-node" type="button" data-pipe="1"><span class="t">토크나이저</span><span class="c">tok_train</span></button><span class="pipe-arrow" aria-hidden="true">→</span>
+    <button class="pipe-node" type="button" data-pipe="2"><span class="t">사전학습</span><span class="c">base_train</span></button><span class="pipe-arrow" aria-hidden="true">→</span>
+    <button class="pipe-node" type="button" data-pipe="3"><span class="t">SFT</span><span class="c">chat_sft</span></button><span class="pipe-arrow" aria-hidden="true">→</span>
+    <button class="pipe-node extra" type="button" data-pipe="4"><span class="t">RL</span><span class="c">chat_rl</span></button><span class="pipe-arrow" aria-hidden="true">→</span>
+    <button class="pipe-node" type="button" data-pipe="5"><span class="t">채팅</span><span class="c">chat_cli</span></button>
+  </div>
+  <div class="pipe-detail" id="pipe-detail" aria-live="polite"></div>
+
+  <div class="intro-grid">
+    <div class="card"><b>번호가 같다</b><p>이 문서의 0~10단계는 노트북의 0~10번 제목과 같다. 문서를 읽고 같은 번호의 셀을 실행한다.</p></div>
+    <div class="card"><b>완료 체크</b><p>단계 오른쪽 위 완료 버튼과 확인 항목은 이 브라우저에 저장된다. 왼쪽 막대에서 진행률을 본다.</p></div>
+    <div class="card"><b>시각화는 실제 규칙</b><p>실습 상자의 숫자와 규칙은 nanochat 코드에서 가져왔다. 모델 크기는 실제 GPT 클래스로 계산한 값이다.</p></div>
+  </div>
+</section>
+
+<!-- STEP 0 -->
+<section class="step" id="s0" data-step="0" aria-labelledby="s0-title">
+  <div class="step-head">
+    <div class="step-num">0</div>
+    <div><p class="eyebrow">노트북 · 0. 실험 설정</p><h2 id="s0-title">실험 설정</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="0">완료</label>
+  </div>
+  <p class="goal">Colab에 노트북을 올리고 Drive를 연결한 다음 프로필과 RUN_ID를 정한다. 첫 실행은 <code>smoke</code>로 끝까지 가는 것이 목표다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li><a href="https://colab.research.google.com/" target="_blank" rel="noopener">Colab</a>에서 파일 › 노트북 업로드로 <code>study/colab_nanochat.ipynb</code>를 연다.</li>
+      <li>런타임은 처음에 CPU로 둔다. 데이터와 토크나이저 준비에는 GPU가 필요 없다.</li>
+      <li>0번 코드 셀을 실행하고 Drive 접근을 허용한다.</li>
+      <li><code>PROFILE = "smoke"</code>, <code>RUN_ID = "smoke-d4-v1"</code>을 그대로 둔다.</li>
+    </ol></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="runs/runcpu.sh">runs/runcpu.sh</a><span>저자가 만든 작은 실행 예제. smoke 프로필의 출발점이다.</span></li>
+      <li><a data-src="scripts/base_train.py#L129">base_train.py · build_model_meta</a><span>depth 하나로 너비와 head 수를 정하는 곳</span></li>
+      <li><a data-src="scripts/base_train.py#L269">base_train.py · target_tokens</a><span>파라미터 수 × 비율(기본 12)로 학습 토큰 수를 정한다.</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-profile">
+    <div class="lab-head"><h3>프로필 비교</h3><span class="lab-tag">실제 GPT 클래스로 계산</span></div>
+    <div class="controls"><div class="seg" role="group" aria-label="프로필 선택" data-profile-seg></div></div>
+    <div id="profile-out"></div>
+    <p class="lab-note">여기서 고른 프로필은 아래 다른 실습 상자에도 반영된다. 파라미터 수는 <code>GPT.num_scaling_params()</code>로 계산했다. 학습 FLOPs는 <code>estimate_flops()</code> × 학습 토큰 수다. 저자 d12 기준값은 vocab 32,768, head_dim 128, window <code>SSSL</code> 설정이다.</p>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c0a" data-check><label for="c0a">출력에 <code>Drive run: /content/drive/MyDrive/nano-chat/runs/smoke-d4-v1</code>이 보인다.</label></li>
+    <li><input type="checkbox" id="c0b" data-check><label for="c0b"><code>Model tag: d4 | dtype: float32</code>가 보인다.</label></li>
+    <li><input type="checkbox" id="c0c" data-check><label for="c0c">Drive의 <code>nano-chat/runs/smoke-d4-v1/run.json</code>이 생겼다.</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 2 scaling laws</summary><div class="body">
+    <p>Chinchilla 계열 결과는 고정된 계산량에서 파라미터와 학습 토큰을 함께 키우라고 말한다. nanochat은 이 비율을 <code>--target-param-data-ratio</code>로 두고 기본값 12를 쓴다.</p>
+    <p>위 막대에서 smoke의 비율은 0.06 정도다. 흐름 확인용이라 일부러 아주 적게 학습한다는 뜻이고, 결과 모델이 엉뚱한 답을 하는 이유이기도 하다.</p>
+  </div></details>
+  <details class="stuck"><summary>막히면</summary><div class="body"><dl>
+    <dt>AssertionError: 지정된 Drive 폴더가 mount 되었는지 확인하세요.</dt><dd>Drive 접근 허용을 끝까지 눌렀는지, 폴더가 <code>내 드라이브/nano-chat</code> 바로 아래에 있는지 확인한다.</dd>
+    <dt>기존 실행 설정과 다릅니다.</dt><dd>같은 RUN_ID로 설정을 바꿨을 때 나온다. 설정을 원래대로 돌리거나 새 RUN_ID를 쓴다.</dd>
+  </dl></div></details>
+</section>
+
+<!-- STEP 1 -->
+<section class="step" id="s1" data-step="1" aria-labelledby="s1-title">
+  <div class="step-head">
+    <div class="step-num">1</div>
+    <div><p class="eyebrow">노트북 · 1. 소스와 환경 · speedrun.sh의 uv 단계</p><h2 id="s1-title">소스와 환경</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="1">완료</label>
+  </div>
+  <p class="goal">upstream 커밋을 고정해서 받고 <code>uv.lock</code>에 적힌 버전 그대로 설치한다. 런타임이 바뀌어도 같은 코드로 실행하기 위해서다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>1번 코드 셀을 실행한다. 처음에는 설치에 몇 분 걸린다.</li>
+      <li>출력 마지막의 <code>Source commit verified.</code>를 확인한다.</li>
+      <li>아래 실습으로 런타임이 끊기면 무엇이 사라지는지 확인한다.</li>
+    </ol>
+    <div class="cmd">uv sync --frozen --extra gpu --python 3.10</div></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="runs/speedrun.sh">runs/speedrun.sh</a><span>저자의 기준 파이프라인. 이 문서의 순서가 여기서 왔다.</span></li>
+      <li><a data-src="pyproject.toml">pyproject.toml</a><span>torch 2.9.1 고정, gpu/cpu extra</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head"><h3>런타임이 끊기면 무엇이 남는가</h3><span class="lab-tag">재연결 시뮬레이션</span></div>
+    <div class="controls"><button class="btn small" type="button" id="runtime-toggle" aria-pressed="false">런타임 끊기</button><span id="runtime-msg" aria-live="polite"></span></div>
+    <div class="runtime">
+      <div class="box" id="rt-content"><b>Colab 디스크 /content</b><ul><li>nanochat-study-source/ (소스)</li><li>.venv/ (uv 환경)</li><li>실행 중인 Python 상태</li></ul></div>
+      <div class="box"><b>Drive · nano-chat/runs/RUN_ID</b><ul><li>run.json (설정)</li><li>base_data_climbmix/ (데이터)</li><li>tokenizer/</li><li>base_checkpoints/ · chatsft_ · chatrl_</li><li>logs/ · *.done.json (완료 표시)</li></ul></div>
+    </div>
+    <p class="lab-note">왼쪽은 런타임이 끊기면 사라진다. 그래서 다시 연결하면 0번과 1번 셀을 꼭 다시 실행한다. 오른쪽은 Drive에 남아 있어서 완료 표시가 있는 단계는 건너뛴다.</p>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c1a" data-check><label for="c1a"><code>Source commit verified.</code>와 Python 경로가 출력됐다.</label></li>
+  </ul></div>
+  <details class="stuck"><summary>막히면</summary><div class="body"><dl>
+    <dt>uv sync 중 네트워크 오류</dt><dd>셀을 다시 실행한다. 이미 받은 패키지는 다시 받지 않는다.</dd>
+    <dt>--locked를 쓰면 lockfile을 다시 풀라는 오류</dt><dd>upstream <code>uv.lock</code>의 <code>exclude-newer-span</code> 설정 때문이다. 노트북은 lockfile을 그대로 쓰는 <code>--frozen</code>을 쓴다.</dd>
+  </dl></div></details>
+</section>
+
+<!-- STEP 2 -->
+<section class="step" id="s2" data-step="2" aria-labelledby="s2-title">
+  <div class="step-head">
+    <div class="step-num">2</div>
+    <div><p class="eyebrow">노트북 · 2. 데이터와 토크나이저 · speedrun.sh의 Tokenizer 단계</p><h2 id="s2-title">데이터와 토크나이저</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="2">완료</label>
+  </div>
+  <p class="goal">ClimbMix 데이터 shard를 받고 그 위에서 byte-level BPE 토크나이저를 학습한다. 토크나이저는 글자를 모델이 읽는 정수 ID로 바꾸는 규칙이다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>2번 제목 아래 첫 셀로 토크나이저 코드를 먼저 읽는다.</li>
+      <li>다음 셀을 실행해 shard를 받고 <code>tok_train</code>, <code>tok_eval</code>을 돌린다.</li>
+      <li>"토크나이저 관찰" 셀에서 문자열을 바꿔 가며 token을 본다.</li>
+    </ol>
+    <div class="cmd">python -m nanochat.dataset -n 2
+python -m scripts.tok_train --max-chars=5000000 --vocab-size=4096
+python -m scripts.tok_eval</div></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="nanochat/tokenizer.py#L26">tokenizer.py · SPLIT_PATTERN</a><span>BPE 전에 글을 덩어리로 나누는 정규식. 병합은 덩어리 경계를 넘지 않는다.</span></li>
+      <li><a data-src="nanochat/tokenizer.py#L42">tokenizer.py · train_from_iterator</a><span>vocab에서 special token 9개를 뺀 크기까지 병합한다.</span></li>
+      <li><a data-src="scripts/tok_train.py">scripts/tok_train.py</a><span>끝부분에서 token별 byte 수(token_bytes.pt)를 저장한다. 5단계 val_bpb에 쓰인다.</span></li>
+      <li><a data-src="nanochat/dataset.py">nanochat/dataset.py</a><span>마지막 shard(6542번)를 항상 validation으로 쓴다.</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-bpe">
+    <div class="lab-head"><h3>BPE 병합 직접 해 보기</h3><span class="lab-tag">byte-level BPE</span></div>
+    <label for="bpe-text" class="lab-note" style="margin:0 0 6px;display:block">학습할 문장</label>
+    <textarea id="bpe-text">the low lower lowest newer newest the lowest 낮은 낮은 낮다</textarea>
+    <div class="controls" style="margin-top:12px">
+      <label>병합 횟수 <input type="range" id="bpe-merges" min="0" max="0" value="0"><span class="val" id="bpe-merges-val">0</span></label>
+      <button class="btn small" type="button" id="bpe-step">병합 1번</button>
+      <button class="btn small" type="button" id="bpe-reset">처음으로</button>
+    </div>
+    <div class="chips" id="bpe-chips" aria-live="polite"></div>
+    <div class="stats" id="bpe-stats"></div>
+    <table class="mini" id="bpe-table"><thead><tr><th>순서</th><th>합친 쌍</th><th>새 token</th><th>등장 횟수</th></tr></thead><tbody></tbody></table>
+    <p class="lab-note">시작은 UTF-8 byte 하나가 token 하나다. 한글 한 글자는 3 byte라서 처음에는 token 3개로 쪼개진다. 노란 칸은 아직 글자 하나가 완성되지 않은 byte 조각이다. 가장 자주 붙어 나오는 쌍부터 합친다. 실제 smoke 토크나이저는 500만 글자로 같은 일을 3,831번 반복한다(vocab 4,096 − special token 9 − byte 256). 이 실습도 정규식으로 나눈 덩어리 안에서만 합치는 nanochat 방식을 따르고, 등장 횟수가 같으면 먼저 나온 쌍을 고른다.</p>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c2a" data-check><label for="c2a"><code>Parquet metadata check passed.</code>가 보인다.</label></li>
+    <li><input type="checkbox" id="c2b" data-check><label for="c2b"><code>tok_eval</code> 표에서 GPT-2, GPT-4 토크나이저와 우리 토크나이저의 압축률을 비교했다.</label></li>
+    <li><input type="checkbox" id="c2c" data-check><label for="c2c">한국어 문장의 bytes/token이 영어보다 어떤지 확인하고 이유를 말할 수 있다.</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 1 Tokenization, Embeddings</summary><div class="body">
+    <p>BPE는 자주 붙어 나오는 쌍을 합쳐 vocab을 만든다. vocab이 크면 같은 글이 더 적은 token이 되지만 embedding과 출력층이 커진다.</p>
+    <p>token ID 숫자에는 의미가 없다. 의미는 다음 단계의 embedding 벡터가 학습하면서 생긴다.</p>
+  </div></details>
+  <details class="stuck"><summary>막히면</summary><div class="body"><dl>
+    <dt>shard 다운로드 실패</dt><dd>셀을 다시 실행한다. 이미 받은 shard는 건너뛴다. dataset 스크립트는 실패해도 종료 코드가 0일 수 있어서 노트북이 파일을 따로 검사한다.</dd>
+  </dl></div></details>
+</section>
+
+<!-- STEP 3 -->
+<section class="step" id="s3" data-step="3" aria-labelledby="s3-title">
+  <div class="step-head">
+    <div class="step-num">3</div>
+    <div><p class="eyebrow">노트북 · 3. 모델 코드 읽기 · speedrun.sh에는 없는 단계</p><h2 id="s3-title">모델 코드 읽기</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="3">완료</label>
+  </div>
+  <p class="goal">학습시킬 Transformer를 먼저 읽는다. token ID가 logits와 loss가 될 때까지 텐서 모양이 어떻게 바뀌는지 따라간다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>3번 셀을 실행해 <code>gpt.py</code> 코드 일부와 causal 검사 결과를 본다.</li>
+      <li>아래 실습에서 단계를 하나씩 눌러 모양을 따라간다.</li>
+      <li>attention mask에서 행을 눌러 각 위치가 어디까지 보는지 확인한다.</li>
+    </ol>
+    <div class="cmd">uv run python study/attention_check.py   # 로컬 CPU에서도 가능</div></div>
+    <div class="card"><h3>읽을 순서</h3><ul class="refs">
+      <li><a data-src="nanochat/gpt.py#L459">gpt.py · GPT.forward</a><span>embedding → block 반복 → lm_head → loss</span></li>
+      <li><a data-src="nanochat/gpt.py#L144">gpt.py · Block</a><span>norm 후 attention, norm 후 MLP, 각각 residual로 더한다.</span></li>
+      <li><a data-src="nanochat/gpt.py#L84">gpt.py · CausalSelfAttention.forward</a><span>Q/K/V, RoPE, QK norm, attention</span></li>
+      <li><a data-src="nanochat/gpt.py#L287">gpt.py · _compute_window_sizes</a><span>L은 전체 문맥, S는 1/4 문맥(2048이면 512)</span></li>
+      <li><a data-src="nanochat/flash_attention.py#L77">flash_attention.py · _sdpa_attention</a><span>FA3가 없을 때 쓰는 PyTorch 경로와 mask 규칙</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-tracer">
+    <div class="lab-head"><h3>텐서 모양 따라가기</h3><span class="lab-tag" data-profile-label>smoke</span></div>
+    <div class="tracer">
+      <ol id="tracer-list"></ol>
+      <div class="detail" id="tracer-detail" aria-live="polite"></div>
+    </div>
+    <p class="lab-note">B는 batch, T는 문맥 길이, C는 너비(n_embd), H는 head 수, D는 head 크기, V는 vocab이다. 노트북 설정 B=1, T=2048 기준이다.</p>
+  </div>
+
+  <div class="lab" id="lab-mask">
+    <div class="lab-head"><h3>Causal attention mask</h3><span class="lab-tag">행을 눌러 보기</span></div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="window 종류"><button type="button" data-win="full" aria-pressed="true">L · 전체 문맥</button><button type="button" data-win="short" aria-pressed="false">S · 1/4 문맥</button></div>
+      <label>window <input type="range" id="mask-win" min="0" max="7" value="7"><span class="val" id="mask-win-val">7</span></label>
+    </div>
+    <div class="two-col">
+      <div class="mask" id="mask-grid" role="grid" aria-label="query 위치별로 볼 수 있는 key 위치"></div>
+      <div class="detail" id="mask-detail" aria-live="polite"></div>
+    </div>
+    <p class="lab-note">진한 칸이 볼 수 있는 위치다. 규칙은 <code>_sdpa_attention</code>과 같다. key j는 <code>j ≤ i</code>이고 <code>i − j ≤ window</code>일 때만 보인다. 노트북의 smoke·study·d12-short는 모든 층이 L이다. 저자 기본값 <code>SSSL</code>은 4층 중 3층이 S다.</p>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c3a" data-check><label for="c3a"><code>Causal prefix check passed.</code>와 <code>Active attention causal check passed.</code>가 모두 보인다.</label></li>
+    <li><input type="checkbox" id="c3b" data-check><label for="c3b">첫 두 token이 같은 두 문장에서 첫 두 위치의 logits가 같아야 하는 이유를 mask로 설명할 수 있다.</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 1 Attention, Lecture 2 RoPE와 MHA/GQA</summary><div class="body">
+    <p>self-attention은 Q와 K의 내적으로 가중치를 만들고 V를 섞는다. decoder는 미래 위치를 가리는 causal mask를 쓴다.</p>
+    <p>nanochat은 위치 embedding 대신 RoPE(<code>apply_rotary_emb</code>)를 쓴다. <code>n_kv_head</code>가 <code>n_head</code>보다 작으면 GQA가 되는데, 노트북 설정은 둘이 같아서 일반 MHA다.</p>
+    <p>강의에 없던 장치도 있다. QK norm, ReLU², logit softcap(15), value embedding, smear, backout이다. 각각 무엇을 하는지 주석을 읽어 본다.</p>
+  </div></details>
+</section>
+
+<!-- STEP 4 -->
+<section class="step" id="s4" data-step="4" aria-labelledby="s4-title">
+  <div class="step-head">
+    <div class="step-num">4</div>
+    <div><p class="eyebrow">노트북 · 4. GPU 확인과 checkpoint 복구</p><h2 id="s4-title">GPU와 checkpoint</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="4">완료</label>
+  </div>
+  <p class="goal">GPU 런타임으로 바꾸고, 학습이 끊겨도 마지막으로 완전히 저장된 지점부터 이어 가는 장치를 준비한다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>런타임 › 런타임 유형 변경에서 GPU를 고른다.</li>
+      <li>0번과 1번 셀을 다시 실행한다. 2번과 3번은 다시 실행하지 않아도 된다. 실행하더라도 완료 표시가 있는 작업은 <code>Already completed</code>로 넘어간다.</li>
+      <li>4번의 GPU 점검 셀과 checkpoint 셀을 실행한다.</li>
+    </ol></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="nanochat/checkpoint_manager.py#L41">checkpoint_manager.py · save_checkpoint</a><span>model, meta, optim 파일을 차례로 쓴다.</span></li>
+      <li><a data-src="scripts/base_train.py#L157">base_train.py · resume_from_step</a><span>모델, optimizer, 데이터 로더 위치를 되살린다.</span></li>
+      <li><a data-src="nanochat/common.py">common.py · _detect_compute_dtype</a><span>SM 80 이상이면 BF16, 아니면 FP32</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-resume">
+    <div class="lab-head"><h3>끊긴 지점에서 이어 가기</h3><span class="lab-tag" data-profile-label>smoke</span></div>
+    <div class="controls">
+      <label>끊긴 step <input type="range" id="resume-cut" min="1" max="32" value="13"><span class="val" id="resume-cut-val">13</span></label>
+      <label><input type="checkbox" id="resume-saving">checkpoint 저장 도중에 끊김</label>
+    </div>
+    <div class="timeline" id="resume-timeline" aria-hidden="true"></div>
+    <div class="verdict" id="resume-verdict" aria-live="polite"></div>
+    <div class="rules">
+      <div><b>사전학습</b>완료 표시와 파일 크기가 맞는 마지막 checkpoint에서 <code>--resume-from-step</code>으로 이어 간다.</div>
+      <div><b>SFT</b>upstream은 끝에서 한 번만 저장한다. 중간에 끊기면 base 모델에서 처음부터 다시 한다.</div>
+      <div><b>RL</b>중간 저장에 optimizer가 없다. 끊기면 SFT 모델에서 짧은 RL을 다시 한다.</div>
+    </div>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c4a" data-check><label for="c4a">GPU 이름, PyTorch와 CUDA 버전, dtype, VRAM이 출력됐다.</label></li>
+    <li><input type="checkbox" id="c4b" data-check><label for="c4b"><code>Existing checkpoints:</code> 줄이 보인다(처음에는 모두 빈 목록).</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 5 LLM systems</summary><div class="body">
+    <p>BF16은 FP32와 지수 범위가 같아서 loss scaling 없이 쓸 수 있다. FP16은 범위가 좁아 GradScaler가 필요하고, nanochat RL에는 그 경로가 없다. 그래서 노트북은 FP32와 BF16만 허용한다.</p>
+  </div></details>
+  <details class="stuck"><summary>막히면</summary><div class="body"><dl>
+    <dt>Choose a BF16 GPU or start a new float32 run.</dt><dd>T4처럼 BF16이 없는 GPU에서 study나 d12-short를 고른 경우다. smoke는 FP32라 괜찮다. 다른 프로필은 새 RUN_ID를 만들고 0번 셀의 <code>cfg["dtype"] = "float32"</code> 줄 주석을 푼다.</dd>
+    <dt>Colab GPU runtime is required for training.</dt><dd>아직 CPU 런타임이다. 런타임 유형을 바꾸고 0번부터 다시 실행한다.</dd>
+  </dl></div></details>
+</section>
+
+<!-- STEP 5 -->
+<section class="step" id="s5" data-step="5" aria-labelledby="s5-title">
+  <div class="step-head">
+    <div class="step-num">5</div>
+    <div><p class="eyebrow">노트북 · 5. 사전학습 · speedrun.sh의 base_train, base_eval</p><h2 id="s5-title">사전학습과 평가</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="5">완료</label>
+  </div>
+  <figure class="figure">
+    <img src="assets/pretrain.webp" width="1600" height="900" loading="lazy" alt="끝없이 이어진 도서관에서 작은 로봇이 타일로 나뉜 긴 종이 띠를 읽으며 다음 타일을 집어 드는 그림">
+    <figcaption>사전학습은 끝없이 이어진 글에서 다음 token을 맞히는 연습이다.</figcaption>
+  </figure>
+  <p class="goal">모델이 글을 읽으며 다음 token을 맞히게 학습한다. speedrun.sh는 d24를 8×H100에서 학습하지만, 여기서는 depth와 batch를 줄이고 GPU 1장에서 gradient를 누적한다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>5번 셀을 실행한다. dataloader와 저장 코드가 먼저 출력되고 학습이 시작된다.</li>
+      <li>로그에서 step마다 loss가 내려가는지 본다.</li>
+      <li>끊기면 같은 셀을 다시 실행한다. <code>Resuming base from step N</code>이 보이면 정상이다.</li>
+      <li>Base 평가 셀에서 val_bpb와 생성 샘플을 본다.</li>
+    </ol></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="nanochat/dataloader.py#L98">dataloader.py · row_capacity = T + 1</a><span>한 줄을 T+1개로 채운 뒤 한 칸씩 어긋나게 자른다(154행).</span></li>
+      <li><a data-src="scripts/base_train.py#L510">base_train.py · micro_step 반복</a><span>loss를 grad_accum_steps로 나눠 gradient를 더한다.</span></li>
+      <li><a data-src="scripts/base_train.py#L360">base_train.py · get_lr_multiplier</a><span>warmup 후 끝부분에서 학습률을 줄인다.</span></li>
+      <li><a data-src="nanochat/optim.py#L184">optim.py · MuonAdamW</a><span>행렬은 Muon, embedding과 scalar는 AdamW</span></li>
+      <li><a data-src="nanochat/loss_eval.py#L9">loss_eval.py · evaluate_bpb</a><span>val_bpb 계산</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-shift">
+    <div class="lab-head"><h3>입력과 정답은 한 칸 차이</h3><span class="lab-tag">next-token prediction</span></div>
+    <div class="shift" id="shift-grid"></div>
+    <p class="lab-note" id="shift-note" aria-live="polite">칸에 마우스를 올리거나 눌러 보자.</p>
+  </div>
+
+  <div class="lab" id="lab-accum">
+    <div class="lab-head"><h3>gradient accumulation</h3><span class="lab-tag" data-profile-label>smoke</span></div>
+    <div class="controls">
+      <span>device batch</span>
+      <div class="seg" role="group" aria-label="device batch" id="accum-seg"><button type="button" data-b="1" aria-pressed="true">1</button><button type="button" data-b="2" aria-pressed="false">2</button><button type="button" data-b="4" aria-pressed="false">4</button><button type="button" data-b="8" aria-pressed="false">8</button></div>
+    </div>
+    <div id="accum-out" aria-live="polite"></div>
+    <div class="blocks" id="accum-blocks" aria-hidden="true"></div>
+    <p class="lab-note">노트북은 device batch 1을 쓴다. 한 번에 올리는 양이 적을수록 VRAM은 덜 쓰지만 같은 total batch를 채우려면 forward/backward를 더 여러 번 한다. 8×H100의 <code>torchrun</code>은 이 반복을 GPU 8장에 나눠 맡긴다.</p>
+  </div>
+
+  <div class="lab" id="lab-bpb">
+    <div class="lab-head"><h3>val_bpb 계산</h3><span class="lab-tag">loss_eval.py</span></div>
+    <div class="controls">
+      <label>token당 loss (nats) <input type="range" id="bpb-loss" min="0.5" max="9" step="0.05" value="3.2"><span class="val" id="bpb-loss-val"></span></label>
+      <label>token당 byte <input type="range" id="bpb-bytes" min="1" max="8" step="0.1" value="4.2"><span class="val" id="bpb-bytes-val"></span></label>
+    </div>
+    <div class="facts" id="bpb-out"></div>
+    <p class="lab-note">코드는 <code>총 nats ÷ (ln 2 × 총 byte)</code>로 계산한다. token당 loss는 토크나이저마다 token 크기가 달라 직접 비교할 수 없다. byte로 나누면 vocab을 바꾼 실험끼리도 비교할 수 있다. 저자 리더보드에서 GPT-2급 d24의 val_bpb는 약 0.72다.</p>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c5a" data-check><label for="c5a">학습 로그의 loss가 처음보다 내려갔다.</label></li>
+    <li><input type="checkbox" id="c5b" data-check><label for="c5b"><code>Validation bpb</code> 값을 실험 기록에 적었다.</label></li>
+    <li><input type="checkbox" id="c5c" data-check><label for="c5c">Base 평가의 생성 샘플을 읽어 봤다. 문법은 흉내 내도 내용은 엉뚱할 수 있다.</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 3 Pretraining, Lecture 5 data parallelism</summary><div class="body">
+    <p>pretraining의 목표는 next-token cross-entropy 최소화다. 위 실습의 입력·정답 한 칸 차이가 그 정의 그대로다.</p>
+    <p>data parallelism은 batch를 여러 GPU에 나누고 gradient를 평균한다. GPU 1장에서는 같은 일을 시간 순서로 나눈 것이 gradient accumulation이다.</p>
+  </div></details>
+  <details class="stuck"><summary>막히면</summary><div class="body"><dl>
+    <dt>CUDA out of memory</dt><dd>device batch는 이미 1이다. 더 작은 프로필을 새 RUN_ID로 쓴다.</dd>
+    <dt>런타임이 끊김</dt><dd>0, 1번을 다시 실행하고 5번 셀을 실행한다. 마지막 완전한 checkpoint부터 이어 간다.</dd>
+  </dl></div></details>
+</section>
+
+<!-- STEP 6 -->
+<section class="step" id="s6" data-step="6" aria-labelledby="s6-title">
+  <div class="step-head">
+    <div class="step-num">6</div>
+    <div><p class="eyebrow">노트북 · 6. SFT · speedrun.sh의 chat_sft, chat_eval</p><h2 id="s6-title">SFT와 평가</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="6">완료</label>
+  </div>
+  <figure class="figure">
+    <img src="assets/sft.webp" width="1600" height="900" loading="lazy" alt="작은 로봇이 책상에서 대화 카드에 답을 쓰고 맞은편 선생님이 지켜보는 그림. 로봇이 쓰는 카드만 주황색으로 표시되어 있다.">
+    <figcaption>SFT는 대화 형식을 가르친다. 채점은 assistant가 쓰는 부분에만 한다.</figcaption>
+  </figure>
+  <p class="goal">base 모델에 대화 형식, 계산기 도구 사용, 객관식 답하기를 가르친다. 데이터는 SmolTalk, MMLU, GSM8K다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>6번 셀을 실행한다. 먼저 대화 하나를 token으로 바꾸고 각 token의 loss 여부를 출력한다.</li>
+      <li>아래 실습과 출력이 같은지 비교한다.</li>
+      <li>SFT가 끝나면 SFT 평가 셀을 실행한다.</li>
+    </ol></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="nanochat/tokenizer.py#L140">tokenizer.py · render_conversation</a><span>대화를 token과 mask로 바꾼다.</span></li>
+      <li><a data-src="scripts/chat_sft.py#L290">chat_sft.py · targets[mask == 0] = -1</a><span>mask 0인 위치는 loss에서 빠진다.</span></li>
+      <li><a data-src="tasks/gsm8k.py#L59">gsm8k.py · &lt;&lt;식=값&gt;&gt; 분해</a><span>정답 풀이 속 계산을 python 도구 호출로 바꾼다.</span></li>
+      <li><a data-src="scripts/chat_eval.py">scripts/chat_eval.py</a><span>GSM8K 정답 비교 평가</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-mask-sft">
+    <div class="lab-head"><h3>어느 token에 loss를 거는가</h3><span class="lab-tag">render_conversation</span></div>
+    <div class="controls"><label><input type="checkbox" id="sft-only">loss 계산 token만 강조</label></div>
+    <div class="chips" id="sft-chips"></div>
+    <div class="verdict" id="sft-detail" aria-live="polite">token을 눌러 보자.</div>
+    <div class="stats" id="sft-stats"></div>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c6a" data-check><label for="c6a">출력에서 assistant 답변 token만 <code>loss = 1</code>이다.</label></li>
+    <li><input type="checkbox" id="c6b" data-check><label for="c6b">SFT 로그의 <code>Validation bpb</code>와 GSM8K 정확도를 기록했다. 0%여도 정상일 수 있다.</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 3 SFT, Lecture 6 tool calling</summary><div class="body">
+    <p>SFT는 지시와 답변 쌍으로 학습하되 사용자 입력에는 loss를 걸지 않는다. 모델이 따라 써야 할 부분만 학습한다.</p>
+    <p>도구 호출은 특별한 token 사이에 식을 쓰는 방식이다. 모델은 <code>&lt;|python_start|&gt;</code>와 식을 생성하고, 결과(<code>&lt;|output_start|&gt;</code> 안쪽)는 Engine이 계산해 끼워 넣는다. 그래서 결과 token에는 loss를 걸지 않는다.</p>
+  </div></details>
+  <details class="stuck"><summary>막히면</summary><div class="body"><dl>
+    <dt>데이터 다운로드가 오래 걸림</dt><dd>첫 실행에서 SmolTalk, MMLU, GSM8K를 Drive에 받는다. 다음부터는 재사용한다.</dd>
+    <dt>SFT 중간에 끊김</dt><dd>SFT는 이어 가기를 지원하지 않는다. 같은 셀을 다시 실행하면 base 모델에서 처음부터 다시 한다.</dd>
+  </dl></div></details>
+</section>
+
+<!-- STEP 7 -->
+<section class="step" id="s7" data-step="7" aria-labelledby="s7-title">
+  <div class="step-head">
+    <div class="step-num">7</div>
+    <div><p class="eyebrow">노트북 · 7. RL · speedrun.sh 다음 추가 단계</p><h2 id="s7-title">RL</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="7">완료</label>
+  </div>
+  <figure class="figure">
+    <img src="assets/rl.webp" width="1600" height="900" loading="lazy" alt="작은 로봇의 분신들이 수식 블록 미로의 여러 길을 동시에 걷고, 출구에 닿은 길만 주황빛으로 빛나며 별을 받는 그림">
+    <figcaption>같은 문제에 여러 답을 내 보고, 맞힌 답 쪽으로 확률을 옮긴다.</figcaption>
+  </figure>
+  <p class="goal">GSM8K 문제마다 답을 여러 개 생성하고 정답이면 reward 1을 준다. 평균보다 나은 답의 확률을 높이고 못한 답의 확률을 낮춘다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>7번 첫 셀에서 reward와 advantage 예시를 계산하고 코드를 읽는다.</li>
+      <li>다음 셀로 짧은 RL을 실행한다. 노트북은 문제 2개 × 답 4개를 한 step으로 쓴다.</li>
+      <li>로그의 <code>Average reward</code>를 지켜본다.</li>
+    </ol></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="scripts/chat_rl.py#L1">chat_rl.py · docstring</a><span>GRPO에서 KL과 PPO clip을 뺀 REINFORCE에 가까운 방식</span></li>
+      <li><a data-src="scripts/chat_rl.py#L144">chat_rl.py · advantages = rewards - mu</a><span>표준편차로 나누지 않는다.</span></li>
+      <li><a data-src="scripts/chat_rl.py#L266">chat_rl.py · pg_obj</a><span>log 확률 × advantage를 유효 token 수로 나눈다.</span></li>
+      <li><a data-src="tasks/gsm8k.py#L109">gsm8k.py · reward</a><span>#### 뒤 숫자가 정답과 같으면 1</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-rl">
+    <div class="lab-head"><h3>reward에서 advantage로</h3><span class="lab-tag">한 문제의 답 묶음</span></div>
+    <div class="controls">
+      <span>답 개수</span>
+      <div class="seg" role="group" aria-label="답 개수" id="rl-n"><button type="button" data-n="4" aria-pressed="true">4</button><button type="button" data-n="8" aria-pressed="false">8</button><button type="button" data-n="16" aria-pressed="false">16</button></div>
+      <label>정답 확률 p <input type="range" id="rl-p" min="0" max="1" step="0.01" value="0.3"><span class="val" id="rl-p-val"></span></label>
+      <button class="btn small" type="button" id="rl-roll">p로 새로 생성</button>
+    </div>
+    <div class="samples" id="rl-samples" aria-label="답 목록. 눌러서 정답과 오답을 바꾼다."></div>
+    <div class="adv" id="rl-adv" aria-hidden="true"></div>
+    <div class="verdict" id="rl-out" aria-live="polite"></div>
+    <p class="lab-note">답 칸을 눌러 정답과 오답을 바꿀 수 있다. 모두 맞거나 모두 틀리면 advantage가 전부 0이라 그 문제에서는 배울 것이 없다. 작은 모델은 p가 0에 가까워서 대부분의 문제가 이렇게 된다.</p>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c7a" data-check><label for="c7a">RL 로그의 <code>Average reward</code> 값을 확인했다.</label></li>
+    <li><input type="checkbox" id="c7b" data-check><label for="c7b">reward가 계속 0이면 왜 학습이 거의 일어나지 않는지 위 실습으로 설명할 수 있다.</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 4 policy gradient, GRPO, RLVR</summary><div class="body">
+    <p>RLVR은 정답을 기계적으로 확인할 수 있는 문제에서 그 결과를 reward로 쓴다. GSM8K의 숫자 비교가 그 예다.</p>
+    <p>GRPO는 같은 질문의 답 묶음 평균을 baseline으로 쓴다. nanochat은 여기에 더해 참조 모델 KL과 PPO ratio clip을 뺐다. on-policy라 clip이 필요 없다는 것이 코드 주석의 설명이다. PPO-RLHF와 비교해 무엇이 빠졌는지 정리해 본다.</p>
+  </div></details>
+</section>
+
+<!-- STEP 8 -->
+<section class="step" id="s8" data-step="8" aria-labelledby="s8-title">
+  <div class="step-head">
+    <div class="step-num">8</div>
+    <div><p class="eyebrow">노트북 · 8. RL 이후 평가</p><h2 id="s8-title">RL 이후 평가</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="8">완료</label>
+  </div>
+  <p class="goal">SFT 평가와 같은 GSM8K 문제 16개, 같은 생성 설정으로 RL 모델을 평가하고 두 결과를 나란히 본다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>8번 셀을 실행한다. 마지막에 SFT와 RL의 <code>accuracy</code> 줄이 함께 나온다.</li>
+      <li>두 숫자를 실험 기록에 적는다.</li>
+    </ol></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="scripts/chat_rl.py#L150">chat_rl.py · run_gsm8k_eval</a><span>RL 중에는 답 여러 개로 pass@k를 잰다.</span></li>
+      <li><a data-src="scripts/chat_eval.py">scripts/chat_eval.py</a><span>노트북은 greedy 1개 답(pass@1)으로 평가한다.</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-passk">
+    <div class="lab-head"><h3>pass@k는 왜 k가 클수록 오르나</h3><span class="lab-tag">1 − (1 − p)^k</span></div>
+    <div class="controls"><label>한 번에 맞힐 확률 p <input type="range" id="pk-p" min="0.01" max="0.9" step="0.01" value="0.15"><span class="val" id="pk-p-val"></span></label></div>
+    <svg id="pk-svg" viewBox="0 0 560 220" role="img" aria-label="k에 따른 pass@k 그래프" style="width:100%;max-width:640px;height:auto"></svg>
+    <p class="lab-note">답을 k번 뽑아 하나라도 맞으면 성공으로 친다. 답이 서로 독립이라고 가정한 계산이다. 문제 16개는 한 문제가 6.25%라서 작은 차이는 우연일 수 있다.</p>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c8a" data-check><label for="c8a">SFT와 RL의 GSM8K 정확도를 같은 조건으로 비교해 기록했다.</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 7 LLM evaluation</summary><div class="body">
+    <p>pass@k와 규칙 기반 평가는 정답을 기계적으로 확인할 수 있을 때 쓴다. 평가 문제 수가 적으면 표본 오차가 크다. 같은 문제와 같은 생성 설정으로만 비교한다.</p>
+  </div></details>
+</section>
+
+<!-- STEP 9 -->
+<section class="step" id="s9" data-step="9" aria-labelledby="s9-title">
+  <div class="step-head">
+    <div class="step-num">9</div>
+    <div><p class="eyebrow">노트북 · 9. 채팅 · speedrun.sh의 chat_cli</p><h2 id="s9-title">채팅</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="9">완료</label>
+  </div>
+  <p class="goal">같은 질문을 SFT 모델과 RL 모델에 던져 답을 비교한다. 저자 README의 제안처럼 시를 써 달라고 하거나, 자신이 누구인지 물어 hallucination을 관찰해 본다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>9번 셀의 <code>PROMPT</code>, <code>TEMPERATURE</code>, <code>TOP_K</code>를 바꿔 가며 실행한다.</li>
+      <li>temperature 0과 1의 답을 비교한다.</li>
+    </ol></div>
+    <div class="card"><h3>읽을 코드</h3><ul class="refs">
+      <li><a data-src="nanochat/engine.py#L141">engine.py · sample_next_token</a><span>temperature 0이면 argmax, 아니면 top-k 안에서 softmax 샘플링</span></li>
+      <li><a data-src="nanochat/engine.py#L82">engine.py · KVCache</a><span>이전 token의 K, V를 저장해 다시 계산하지 않는다.</span></li>
+      <li><a data-src="nanochat/engine.py#L46">engine.py · use_calculator</a><span>python 블록의 식을 계산해 결과를 강제로 끼워 넣는다.</span></li>
+      <li><a data-src="scripts/chat_cli.py">scripts/chat_cli.py</a><span>대화 token을 쌓아 가며 생성한다.</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab" id="lab-sample">
+    <div class="lab-head"><h3>temperature와 top-k</h3><span class="lab-tag">"The sky is" 다음 token</span></div>
+    <div class="controls">
+      <label>temperature <input type="range" id="smp-t" min="0" max="2" step="0.05" value="0.6"><span class="val" id="smp-t-val"></span></label>
+      <label>top-k <input type="range" id="smp-k" min="1" max="8" step="1" value="8"><span class="val" id="smp-k-val"></span></label>
+      <button class="btn small" type="button" id="smp-draw">20번 뽑기</button>
+    </div>
+    <div class="bars" id="smp-bars"></div>
+    <div class="chips" id="smp-out" style="margin-top:12px" aria-live="polite"></div>
+    <p class="lab-note">logits 값은 설명용 예시다. 계산 순서는 <code>sample_next_token</code>과 같다. top-k로 후보를 자르고 temperature로 나눈 뒤 softmax를 한다. chat_cli 기본값은 temperature 0.6, top-k 50이다.</p>
+  </div>
+
+  <div class="lab" id="lab-kv">
+    <div class="lab-head"><h3>KV cache가 줄이는 계산</h3><span class="lab-tag" data-profile-label>smoke</span></div>
+    <div class="controls">
+      <label>프롬프트 길이 <input type="range" id="kv-p" min="1" max="200" value="40"><span class="val" id="kv-p-val"></span></label>
+      <label>생성 token 수 <input type="range" id="kv-n" min="1" max="256" value="128"><span class="val" id="kv-n-val"></span></label>
+    </div>
+    <div class="bars" id="kv-bars"></div>
+    <div class="facts" id="kv-out" style="margin-top:10px"></div>
+    <p class="lab-note">cache가 없으면 새 token을 만들 때마다 지금까지의 모든 token을 다시 넣어야 한다. cache가 있으면 프롬프트를 한 번 넣고(prefill) 이후에는 새 token 하나씩만 넣는다(decode). 메모리는 <code>kv_bytes_per_token()</code> 값이다.</p>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c9a" data-check><label for="c9a">같은 질문에 대한 SFT와 RL 모델의 답을 기록했다.</label></li>
+    <li><input type="checkbox" id="c9b" data-check><label for="c9b">temperature를 바꾸면 답이 어떻게 달라지는지 확인했다.</label></li>
+  </ul></div>
+  <details class="recall"><summary>CME295 복습 · Lecture 2 sampling, Lecture 5 KV caching</summary><div class="body">
+    <p>temperature는 분포를 평평하게 하거나 뾰족하게 한다. top-k는 상위 k개 밖의 token을 아예 뽑지 않는다.</p>
+    <p>KV caching은 decode 단계의 중복 계산을 없애는 대신 메모리를 쓴다. 문맥이 길어질수록 메모리가 선형으로 는다.</p>
+  </div></details>
+  <details class="stuck"><summary>막히면</summary><div class="body"><dl>
+    <dt>답이 엉뚱하거나 같은 말을 반복함</dt><dd>smoke 모델은 학습량이 매우 작아서 정상이다. 저자도 GPT-2급 모델을 유치원생과 대화하는 수준이라고 표현한다.</dd>
+  </dl></div></details>
+</section>
+
+<!-- STEP 10 -->
+<section class="step" id="s10" data-step="10" aria-labelledby="s10-title">
+  <div class="step-head">
+    <div class="step-num">10</div>
+    <div><p class="eyebrow">노트북 · 10. 마무리와 다음 실험 · README Research 절</p><h2 id="s10-title">다음 실험</h2></div>
+    <label class="done-toggle"><input type="checkbox" data-done="10">완료</label>
+  </div>
+  <p class="goal">첫 실행을 정리하고 저자 방식의 실험 반복을 시작한다. 하나를 바꾸고 같은 depth로 다시 학습해 지표를 비교한다.</p>
+  <div class="grid2">
+    <div class="card todo"><h3>할 일</h3><ol>
+      <li>10번 셀로 checkpoint와 로그 위치를 확인한다.</li>
+      <li>Drive 용량과 Compute Unit 잔량을 확인하고 런타임 연결을 해제한다.</li>
+      <li>아래 양식으로 실험 기록을 만들어 <code>study/experiments.md</code>에 붙인다.</li>
+    </ol></div>
+    <div class="card"><h3>읽을 자료</h3><ul class="refs">
+      <li><a href="https://github.com/karpathy/nanochat#research" target="_blank" rel="noopener">README · Research</a><span>d12로 바꾸고 다시 돌려 비교하는 방식</span></li>
+      <li><a href="https://github.com/karpathy/nanochat/discussions/164" target="_blank" rel="noopener">strawberry의 r 세기 가이드</a><span>새 능력을 추가하는 일반적인 방법</span></li>
+      <li><a href="https://github.com/karpathy/nanochat/discussions/481" target="_blank" rel="noopener">nanochat journey (2026-02-01)</a><span>지금 코드의 설계 배경</span></li>
+      <li><a href="https://deepwiki.com/karpathy/nanochat" target="_blank" rel="noopener">DeepWiki</a><span>저장소에 대해 질문하기</span></li>
+    </ul></div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-head"><h3>저자의 실험 반복</h3><span class="lab-tag">한 번에 하나만</span></div>
+    <div class="loop">
+      <div><b>하나 바꾸기</b>vocab 크기, temperature, 코드 한 줄 등</div>
+      <div><b>새 RUN_ID로 학습</b>같은 depth, 같은 평가 설정</div>
+      <div><b>지표 비교</b>val_bpb, CORE, tok/s, VRAM</div>
+      <div><b>기록</b>experiments.md에 남기고 다음 변수로</div>
+    </div>
+    <p class="lab-note">저자는 바꾼 내용이 한 depth에서만 좋아 보이면 안 되고 여러 depth에서 동작해야 한다고 말한다.</p>
+  </div>
+
+  <div class="lab" id="lab-record">
+    <div class="lab-head"><h3>실험 기록 만들기</h3><span class="lab-tag">Markdown 생성</span></div>
+    <div class="form">
+      <label>실험 ID<input type="text" id="rec-id" value="E02"></label>
+      <label>날짜<input type="text" id="rec-date"></label>
+      <label>기준 RUN_ID<input type="text" id="rec-base" value="smoke-d4-v1"></label>
+      <label>새 RUN_ID<input type="text" id="rec-run" value="smoke-d4-vocab8k"></label>
+      <label class="wide">바꾼 것 하나<input type="text" id="rec-change" value="vocab 4,096 → 8,192"></label>
+      <label class="wide">가설<input type="text" id="rec-hyp" value="vocab이 커지면 token당 byte가 늘고 val_bpb가 조금 내려간다."></label>
+      <label>기준 val_bpb<input type="text" id="rec-b1"></label>
+      <label>새 val_bpb<input type="text" id="rec-b2"></label>
+      <label>tok/s · 최대 VRAM<input type="text" id="rec-speed"></label>
+      <label>GSM8K (SFT / RL)<input type="text" id="rec-gsm"></label>
+      <label class="wide">관찰과 해석<textarea id="rec-note"></textarea></label>
+    </div>
+    <pre class="out-pre" id="rec-out"></pre>
+    <div class="btns" style="margin-top:10px"><button class="btn small primary" type="button" id="rec-copy">복사</button><span id="rec-copy-msg" aria-live="polite" style="align-self:center;font-size:.9rem;color:var(--muted)"></span></div>
+  </div>
+
+  <div class="card check"><h3>확인할 것</h3><ul>
+    <li><input type="checkbox" id="c10a" data-check><label for="c10a">E01(smoke 기준 실행) 결과를 <code>experiments.md</code>에 채웠다.</label></li>
+    <li><input type="checkbox" id="c10b" data-check><label for="c10b">다음에 바꿀 변수 하나를 정했다.</label></li>
+    <li><input type="checkbox" id="c10c" data-check><label for="c10c">런타임 연결을 해제했다.</label></li>
+  </ul></div>
+</section>
+
+<footer>
+  <p><b>이 문서의 근거</b></p>
+  <ul>
+    <li>진행 순서와 실험 방식은 nanochat README와 <code>runs/speedrun.sh</code>, <code>runs/runcpu.sh</code>를 따랐다(커밋 92d63d4).</li>
+    <li>프로필별 파라미터 수, FLOPs, KV cache 크기는 로컬에서 PyTorch 2.9.1로 실제 <code>GPT</code> 클래스를 만들어 계산했다.</li>
+    <li>복습 메모의 강의 번호는 <a href="https://cme295.stanford.edu/syllabus/" target="_blank" rel="noopener">CME295 Autumn 2026 강의 목록</a> 기준이다.</li>
+    <li>Colab에서 노트북 전체를 실제로 실행한 적은 아직 없다. 첫 smoke 실행 결과로 이 문서를 고쳐 나간다.</li>
+  </ul>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var COMMIT = "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd";
+  var REPO = "https://github.com/karpathy/nanochat/blob/" + COMMIT + "/";
+  var STORE_KEY = "nanochat-guide-v1";
+  var STEP_COUNT = 11;
+  var SEQ_LEN = 2048;
+
+  // Values computed locally with nanochat GPT on the meta device (PyTorch 2.9.1).
+  var PROFILES = {
+    "smoke": { depth: 4, vocab: 4096, nEmbd: 256, nHead: 4, headDim: 64, steps: 32, batch: 8192, saveEvery: 8,
+      sftBatches: 17, rlExamples: 8, dtype: "FP32", dtypeBytes: 4, compile: false, shards: 2, chars: 5000000,
+      params: { wte: 1048576, ve: 2097152, lm: 1048576, mat: 3145824, total: 7340162 }, scaling: 4194400,
+      flops: 50332368, kvFp32: 8192 },
+    "study": { depth: 6, vocab: 8192, nEmbd: 384, nHead: 6, headDim: 64, steps: 300, batch: 16384, saveEvery: 100,
+      sftBatches: 101, rlExamples: 32, dtype: "BF16", dtypeBytes: 2, compile: true, shards: 4, chars: 30000000,
+      params: { wte: 3145728, ve: 9437184, lm: 3145728, mat: 10617048, total: 26345726 }, scaling: 13762776,
+      flops: 139199904, kvFp32: 18432 },
+    "d12-short": { depth: 12, vocab: 16384, nEmbd: 768, nHead: 12, headDim: 64, steps: 500, batch: 32768, saveEvery: 100,
+      sftBatches: 151, rlExamples: 32, dtype: "BF16", dtypeBytes: 2, compile: true, shards: 8, chars: 100000000,
+      params: { wte: 12582912, ve: 75497472, lm: 12582912, mat: 84935520, total: 185598866 }, scaling: 97518432,
+      flops: 811603152, kvFp32: 73728 }
+  };
+  var AUTHOR_D12 = { scaling: 110100912, total: 286261730, ratio: 12 };
+
+  var saved = loadState();
+  var currentProfile = PROFILES[saved.profile] ? saved.profile : "smoke";
+
+  function loadState() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+      return { done: parsed.done || {}, checks: parsed.checks || {}, profile: parsed.profile || "smoke" };
+    } catch (error) {
+      return { done: {}, checks: {}, profile: "smoke" };
+    }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (error) { /* storage unavailable */ }
+  }
+
+  function $(selector, root) { return (root || document).querySelector(selector); }
+  function $all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+  function human(n) {
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+    return String(n);
+  }
+  function bytesHuman(n) {
+    if (n >= 1048576) return (n / 1048576).toFixed(2) + " MiB";
+    if (n >= 1024) return (n / 1024).toFixed(1) + " KiB";
+    return n + " B";
+  }
+  function factsHTML(items) {
+    return items.map(function (item) {
+      return "<div><dt>" + item[0] + "</dt><dd>" + item[1] + (item[2] ? "<small>" + item[2] + "</small>" : "") + "</dd></div>";
+    }).join("");
+  }
+
+  // ---------------------------------------------------------------- code links
+  $all("[data-src]").forEach(function (link) {
+    link.href = REPO + link.getAttribute("data-src");
+    link.target = "_blank";
+    link.rel = "noopener";
+  });
+
+  // ---------------------------------------------------------------- progress
+  function renderProgress() {
+    var doneCount = 0;
+    for (var i = 0; i < STEP_COUNT; i++) {
+      var isDone = Boolean(saved.done[i]);
+      if (isDone) doneCount++;
+      var navLink = $('[data-nav="' + i + '"]');
+      navLink.classList.toggle("done", isDone);
+      var box = $('[data-done="' + i + '"]');
+      box.checked = isDone;
+      box.parentElement.classList.toggle("on", isDone);
+    }
+    var pct = Math.round(doneCount / STEP_COUNT * 100);
+    $("#progress-fill").style.width = pct + "%";
+    $(".progress-track").setAttribute("aria-valuenow", String(doneCount));
+    $("#progress-text").textContent = doneCount + " / " + STEP_COUNT + " 단계 완료";
+    $("#progress-pct").textContent = pct + "%";
+  }
+  $all("[data-done]").forEach(function (box) {
+    box.addEventListener("change", function () {
+      saved.done[box.getAttribute("data-done")] = box.checked;
+      saveState();
+      renderProgress();
+    });
+  });
+  $all("[data-check]").forEach(function (box) {
+    box.checked = Boolean(saved.checks[box.id]);
+    box.addEventListener("change", function () {
+      saved.checks[box.id] = box.checked;
+      saveState();
+    });
+  });
+  $("#reset-progress").addEventListener("click", function () {
+    if (!window.confirm("완료 표시와 확인 항목을 모두 지울까요?")) return;
+    saved.done = {};
+    saved.checks = {};
+    saveState();
+    $all("[data-check]").forEach(function (box) { box.checked = false; });
+    renderProgress();
+  });
+  renderProgress();
+
+  if ("IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var step = entry.target.getAttribute("data-step");
+        $all(".nav a").forEach(function (a) { a.classList.toggle("current", a.getAttribute("data-nav") === step); });
+      });
+    }, { rootMargin: "-35% 0px -60% 0px" });
+    $all(".step").forEach(function (section) { observer.observe(section); });
+  }
+
+  // ---------------------------------------------------------------- pipeline map
+  var PIPE = [
+    { step: "s2", cmd: "python -m nanochat.dataset -n 2", out: "base_data_climbmix/shard_00000.parquet …, shard_06542.parquet (validation)", text: "ClimbMix 텍스트 shard를 받는다. 마지막 shard는 항상 검증용이다." },
+    { step: "s2", cmd: "python -m scripts.tok_train", out: "tokenizer/tokenizer.pkl, tokenizer/token_bytes.pt", text: "BPE 병합 규칙을 학습한다. token_bytes.pt는 val_bpb 계산에 쓰인다." },
+    { step: "s5", cmd: "python -m scripts.base_train --depth=…", out: "base_checkpoints/TAG/model_·meta_·optim_*.pt", text: "다음 token 예측으로 base 모델을 학습한다. 시간이 가장 많이 드는 단계다." },
+    { step: "s6", cmd: "python -m scripts.chat_sft", out: "chatsft_checkpoints/TAG/", text: "대화 형식, 도구 호출, 객관식 답하기를 가르친다." },
+    { step: "s7", cmd: "python -m scripts.chat_rl", out: "chatrl_checkpoints/TAG/", text: "speedrun.sh에는 없는 추가 단계. GSM8K 정답 reward로 학습한다." },
+    { step: "s9", cmd: "python -m scripts.chat_cli -i sft", out: "logs/chat_sft.log, logs/chat_rl.log", text: "완성된 모델과 대화한다." }
+  ];
+  function showPipe(index) {
+    var info = PIPE[index];
+    var tag = "d" + PROFILES[currentProfile].depth;
+    $all(".pipe-node").forEach(function (node, i) { node.setAttribute("aria-pressed", i === index ? "true" : "false"); });
+    var detail = $("#pipe-detail");
+    detail.innerHTML = "";
+    detail.appendChild(el("p", "", info.text));
+    var cmd = el("div", "cmd", "$ " + info.cmd + "\n→ Drive: runs/RUN_ID/" + info.out.replace(/TAG/g, tag));
+    detail.appendChild(cmd);
+    var go = el("a", "", "이 단계 설명으로 이동 ↓");
+    go.href = "#" + info.step;
+    go.style.display = "inline-block";
+    go.style.marginTop = "6px";
+    detail.appendChild(go);
+  }
+  $all(".pipe-node").forEach(function (node) {
+    node.addEventListener("click", function () { showPipe(Number(node.getAttribute("data-pipe"))); });
+  });
+
+  // ---------------------------------------------------------------- profile explorer
+  function renderProfileSegs() {
+    $all("[data-profile-seg]").forEach(function (seg) {
+      seg.innerHTML = "";
+      Object.keys(PROFILES).forEach(function (name) {
+        var button = el("button", "", name);
+        button.type = "button";
+        button.setAttribute("aria-pressed", name === currentProfile ? "true" : "false");
+        button.addEventListener("click", function () { setProfile(name); });
+        seg.appendChild(button);
+      });
+    });
+    $all("[data-profile-label]").forEach(function (label) { label.textContent = currentProfile + " · d" + PROFILES[currentProfile].depth; });
+  }
+  function renderProfile() {
+    var p = PROFILES[currentProfile];
+    var tokens = p.steps * p.batch;
+    var ratio = tokens / p.scaling;
+    var saves = [];
+    for (var s = p.saveEvery; s <= p.steps; s += p.saveEvery) saves.push(s);
+    var parts = [["wte", p.params.wte, "#2f5d62"], ["value embeds", p.params.ve, "#5b6f9a"], ["lm_head", p.params.lm, "#b9561f"], ["transformer 행렬", p.params.mat, "#7aa6a0"]];
+    var stack = parts.map(function (part) {
+      return '<span style="width:' + (part[1] / p.params.total * 100).toFixed(2) + "%;background:" + part[2] + '" title="' + part[0] + " " + fmt(part[1]) + '"></span>';
+    }).join("");
+    var legend = parts.map(function (part) {
+      return '<span><i style="background:' + part[2] + '"></i>' + part[0] + " " + human(part[1]) + "</span>";
+    }).join("");
+    var authorTokens = AUTHOR_D12.scaling * AUTHOR_D12.ratio;
+    var html = '<dl class="facts">' + factsHTML([
+      ["모델", "d" + p.depth + " · C " + p.nEmbd + " · " + p.nHead + "×" + p.headDim, "depth · 너비 · head 수×head 크기"],
+      ["vocab", fmt(p.vocab), "special token 9개 포함"],
+      ["전체 파라미터", human(p.params.total), fmt(p.params.total)],
+      ["scaling 파라미터", human(p.scaling), "transformer 행렬 + lm_head"],
+      ["사전학습 토큰", fmt(tokens), p.steps + " step × " + fmt(p.batch)],
+      ["step당 forward", (p.batch / SEQ_LEN) + "번", "device batch 1 × 2,048 token"],
+      ["학습 FLOPs 추정", (p.flops * tokens).toExponential(2), "토큰당 " + human(p.flops)],
+      ["checkpoint step", saves.length > 6 ? saves.slice(0, 5).join(", ") + " … " + saves[saves.length - 1] : saves.join(", ")],
+      ["SFT batch · RL step", p.sftBatches + " · " + (p.rlExamples / 2), "RL은 문제 2개 × 답 4개가 한 step"],
+      ["precision", p.dtype, p.compile ? "torch.compile 켬" : "torch.compile 끔"]
+    ]) + "</dl>";
+    html += '<div style="margin-top:14px"><b style="font-size:.9rem">파라미터 구성</b><div class="stack">' + stack + '</div><div class="legend">' + legend + "</div></div>";
+    html += '<div style="margin-top:14px"><b style="font-size:.9rem">토큰 : scaling 파라미터 = ' + ratio.toFixed(3) + "</b> <span style=\"color:var(--muted);font-size:.86rem\">저자 기본값 12의 " + (ratio / 12 * 100).toFixed(1) + "%</span>";
+    html += '<div class="meter" aria-hidden="true"><b style="width:' + Math.max(1.2, Math.min(100, ratio / 12 * 100)).toFixed(2) + '%"></b></div>';
+    html += '<p class="lab-note" style="margin-top:6px">비교용 저자 d12는 scaling 파라미터 ' + human(AUTHOR_D12.scaling) + ", 기본 비율 12로 약 " + human(authorTokens) + " 토큰을 학습한다. 지금 프로필의 " + (authorTokens / tokens).toFixed(0) + "배다.</p></div>";
+    $("#profile-out").innerHTML = html;
+  }
+  function setProfile(name) {
+    currentProfile = name;
+    saved.profile = name;
+    saveState();
+    renderProfileSegs();
+    renderProfile();
+    renderTracer();
+    renderAccum();
+    setupResume();
+    renderKV();
+    var pressed = $all(".pipe-node").findIndex(function (node) { return node.getAttribute("aria-pressed") === "true"; });
+    showPipe(pressed < 0 ? 0 : pressed);
+  }
+
+  // ---------------------------------------------------------------- runtime toggle
+  $("#runtime-toggle").addEventListener("click", function () {
+    var button = this;
+    var gone = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", gone ? "true" : "false");
+    button.textContent = gone ? "다시 연결하기" : "런타임 끊기";
+    $("#rt-content").classList.toggle("gone", gone);
+    $("#runtime-msg").textContent = gone
+      ? "/content가 비었다. 0번과 1번 셀부터 다시 실행해야 한다."
+      : "다시 연결했다. 0번과 1번을 실행하면 Drive의 결과를 이어서 쓴다.";
+  });
+
+  // ---------------------------------------------------------------- BPE playground
+  // Approximation of nanochat SPLIT_PATTERN for JavaScript (no possessive quantifiers).
+  var SPLIT = /'(?:[sdmtSDMT]|ll|ve|re|LL|VE|RE)|[^\r\n\p{L}\p{N}]?\p{L}+|\p{N}{1,2}| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+/gu;
+  var encoder = new TextEncoder();
+  var strictDecoder = new TextDecoder("utf-8", { fatal: true });
+  var bpe = { chunks: [], merges: [], vocab: {} };
+
+  function trainBPE(text, maxMerges) {
+    var chunks = (text.match(SPLIT) || []).map(function (piece) { return Array.from(encoder.encode(piece)); });
+    var vocab = {};
+    for (var b = 0; b < 256; b++) vocab[b] = [b];
+    var merges = [];
+    var work = chunks.map(function (c) { return c.slice(); });
+    for (var m = 0; m < maxMerges; m++) {
+      var counts = new Map();
+      work.forEach(function (ids) {
+        for (var i = 0; i + 1 < ids.length; i++) {
+          var key = ids[i] + "," + ids[i + 1];
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+      });
+      var bestKey = null;
+      var bestCount = 1;
+      counts.forEach(function (count, key) { if (count > bestCount) { bestCount = count; bestKey = key; } });
+      if (bestKey === null) break;
+      var pair = bestKey.split(",").map(Number);
+      var newId = 256 + m;
+      vocab[newId] = vocab[pair[0]].concat(vocab[pair[1]]);
+      merges.push({ pair: pair, id: newId, count: bestCount });
+      work = work.map(function (ids) { return applyMerge(ids, pair, newId); });
+    }
+    return { chunks: chunks, merges: merges, vocab: vocab };
+  }
+  function applyMerge(ids, pair, newId) {
+    var out = [];
+    for (var i = 0; i < ids.length; i++) {
+      if (i + 1 < ids.length && ids[i] === pair[0] && ids[i + 1] === pair[1]) { out.push(newId); i++; }
+      else out.push(ids[i]);
+    }
+    return out;
+  }
+  function tokenLabel(id) {
+    var bytes = new Uint8Array(bpe.vocab[id]);
+    try {
+      return { text: strictDecoder.decode(bytes).replace(/ /g, "␣").replace(/\n/g, "↵"), partial: false };
+    } catch (error) {
+      return { text: Array.from(bytes).map(function (x) { return x.toString(16).toUpperCase().padStart(2, "0"); }).join(" "), partial: true };
+    }
+  }
+  function renderBPE() {
+    var count = Number($("#bpe-merges").value);
+    $("#bpe-merges-val").textContent = count + " / " + bpe.merges.length;
+    var chipsBox = $("#bpe-chips");
+    chipsBox.innerHTML = "";
+    var total = 0;
+    var bytes = 0;
+    var lastId = count > 0 ? bpe.merges[count - 1].id : -1;
+    bpe.chunks.forEach(function (chunk, chunkIndex) {
+      var ids = chunk.slice();
+      bytes += ids.length;
+      for (var m = 0; m < count; m++) ids = applyMerge(ids, bpe.merges[m].pair, bpe.merges[m].id);
+      ids.forEach(function (id) {
+        var label = tokenLabel(id);
+        var chip = el("span", "chip " + (label.partial ? "byte" : "c" + (chunkIndex % 6)) + (id === lastId ? " hot" : ""), label.text);
+        chip.title = "token id " + id + " · " + bpe.vocab[id].length + " byte";
+        chipsBox.appendChild(chip);
+        total++;
+      });
+    });
+    var chars = Array.from($("#bpe-text").value).length;
+    $("#bpe-stats").innerHTML = "<span>글자 <b>" + chars + "</b></span><span>UTF-8 byte <b>" + bytes + "</b></span><span>token <b>" + total + "</b></span><span>byte/token <b>" + (total ? (bytes / total).toFixed(2) : "0") + "</b></span><span>vocab <b>" + (256 + count) + "</b></span>";
+    var body = $("#bpe-table tbody");
+    body.innerHTML = "";
+    bpe.merges.slice(Math.max(0, count - 6), count).reverse().forEach(function (merge, i) {
+      var row = el("tr");
+      row.appendChild(el("td", "mono", String(count - i)));
+      row.appendChild(el("td", "mono", tokenLabel(merge.pair[0]).text + " + " + tokenLabel(merge.pair[1]).text));
+      row.appendChild(el("td", "mono", tokenLabel(merge.id).text + "  (id " + merge.id + ")"));
+      row.appendChild(el("td", "mono", String(merge.count)));
+      body.appendChild(row);
+    });
+    if (count === 0) {
+      var empty = el("tr");
+      var cell = el("td", "", "아직 병합 전이다. 모든 token이 byte 하나다.");
+      cell.colSpan = 4;
+      empty.appendChild(cell);
+      body.appendChild(empty);
+    }
+  }
+  function retrainBPE() {
+    bpe = trainBPE($("#bpe-text").value, 120);
+    var slider = $("#bpe-merges");
+    slider.max = String(bpe.merges.length);
+    if (Number(slider.value) > bpe.merges.length) slider.value = String(bpe.merges.length);
+    renderBPE();
+  }
+  $("#bpe-text").addEventListener("input", retrainBPE);
+  $("#bpe-merges").addEventListener("input", renderBPE);
+  $("#bpe-step").addEventListener("click", function () {
+    var slider = $("#bpe-merges");
+    slider.value = String(Math.min(bpe.merges.length, Number(slider.value) + 1));
+    renderBPE();
+  });
+  $("#bpe-reset").addEventListener("click", function () { $("#bpe-merges").value = "0"; renderBPE(); });
+
+  // ---------------------------------------------------------------- shape tracer
+  var tracerIndex = 0;
+  function tracerStages(p) {
+    var C = p.nEmbd, H = p.nHead, D = p.headDim, V = p.vocab, T = SEQ_LEN;
+    return [
+      { name: "token ID 입력", shape: [1, T], dims: "(B, T)", src: "nanochat/gpt.py#L459", text: "dataloader가 준 정수 token ID다. 값 하나가 vocab 안의 번호 하나다." },
+      { name: "embedding", shape: [1, T, C], dims: "(B, T, C)", src: "nanochat/gpt.py#L471", text: "wte로 ID마다 길이 " + C + " 벡터를 꺼낸 뒤 RMSNorm을 하고, 바로 앞 token 정보를 살짝 섞는다(smear)." },
+      { name: "Q 만들기", shape: [1, T, H, D], dims: "(B, T, H, D)", src: "nanochat/gpt.py#L89", text: "c_q로 Q를 만들어 head " + H + "개 × 크기 " + D + "로 나눈다. K, V도 같은 모양이다(n_kv_head = n_head)." },
+      { name: "RoPE + QK norm", shape: [1, T, H, D], dims: "(B, T, H, D)", src: "nanochat/gpt.py#L99", text: "위치에 따라 Q, K를 회전시키고(RoPE) 둘 다 정규화한다. 모양은 그대로다." },
+      { name: "attention", shape: [1, T, H, D], dims: "(B, T, H, D)", src: "nanochat/gpt.py#L110", text: "causal mask 안에서 softmax(QKᵀ)로 V를 섞는다. FA3가 없으면 PyTorch SDPA를 쓴다." },
+      { name: "head 합치기 + c_proj", shape: [1, T, C], dims: "(B, T, C)", src: "nanochat/gpt.py#L126", text: "head를 이어 붙여 C로 되돌리고 c_proj를 거쳐 residual에 더한다." },
+      { name: "MLP", shape: [1, T, 4 * C], dims: "(B, T, 4C)", src: "nanochat/gpt.py#L137", text: "c_fc로 " + (4 * C) + "까지 넓히고 ReLU²를 한 뒤 c_proj로 C로 줄여 residual에 더한다. 여기까지가 Block 하나이고 " + p.depth + "번 반복한다." },
+      { name: "lm_head → logits", shape: [1, T, V], dims: "(B, T, V)", src: "nanochat/gpt.py#L512", text: "마지막 norm 뒤 lm_head로 vocab " + fmt(V) + "개 점수를 만든다. 15·tanh(x/15)로 값 범위를 누른다(softcap)." },
+      { name: "cross-entropy", shape: [1], dims: "스칼라", src: "nanochat/gpt.py#L520", text: "targets와 비교해 평균 loss 하나를 낸다. target이 -1인 위치는 빠진다(SFT mask에 쓰임)." }
+    ];
+  }
+  function renderTracer() {
+    var p = PROFILES[currentProfile];
+    var stages = tracerStages(p);
+    var list = $("#tracer-list");
+    list.innerHTML = "";
+    stages.forEach(function (stage, index) {
+      var item = el("li");
+      var button = el("button");
+      button.type = "button";
+      button.setAttribute("aria-pressed", index === tracerIndex ? "true" : "false");
+      button.appendChild(el("span", "", (index + 1) + ". " + stage.name));
+      button.appendChild(el("span", "s", stage.dims));
+      button.addEventListener("click", function () { tracerIndex = index; renderTracer(); });
+      item.appendChild(button);
+      list.appendChild(item);
+    });
+    var stage = stages[tracerIndex];
+    var detail = $("#tracer-detail");
+    detail.innerHTML = "";
+    detail.appendChild(el("b", "", stage.name));
+    detail.appendChild(document.createElement("br"));
+    detail.appendChild(el("span", "shape", stage.dims + " = (" + stage.shape.map(fmt).join(", ") + ")"));
+    var bars = el("div", "tensor");
+    stage.shape.forEach(function (n) {
+      var bar = el("span");
+      var h = Math.max(6, Math.min(80, Math.log2(n + 1) * 6));
+      bar.style.width = "26px";
+      bar.style.height = h + "px";
+      bar.title = fmt(n);
+      bars.appendChild(bar);
+    });
+    detail.appendChild(bars);
+    detail.appendChild(el("p", "", stage.text));
+    var link = el("a", "mono", stage.src.replace("#L", ":"));
+    link.href = REPO + stage.src;
+    link.target = "_blank";
+    link.rel = "noopener";
+    detail.appendChild(link);
+  }
+
+  // ---------------------------------------------------------------- attention mask
+  var MASK_TOKENS = ["<bos>", "The", " sky", " is", " blue", " and", " the", " sea"];
+  var maskRow = 4;
+  function renderMask() {
+    var win = Number($("#mask-win").value);
+    $("#mask-win-val").textContent = win >= 7 ? "전체" : String(win);
+    var grid = $("#mask-grid");
+    grid.style.gridTemplateColumns = "64px repeat(" + MASK_TOKENS.length + ", minmax(0,1fr))";
+    grid.innerHTML = "";
+    grid.appendChild(el("div", "h", "q＼k"));
+    MASK_TOKENS.forEach(function (token) { grid.appendChild(el("div", "h", token)); });
+    MASK_TOKENS.forEach(function (rowToken, i) {
+      grid.appendChild(el("div", "rh", i + " " + rowToken));
+      MASK_TOKENS.forEach(function (colToken, j) {
+        var visible = j <= i && i - j <= win;
+        var cell = el("button", "m" + (visible ? (win < 7 ? " win" : " ok") : "") + (i === maskRow ? " focus" : " rowdim"));
+        cell.type = "button";
+        cell.setAttribute("aria-label", "query " + i + "가 key " + j + "를 " + (visible ? "본다" : "못 본다"));
+        cell.addEventListener("click", function () { maskRow = i; renderMask(); });
+        grid.appendChild(cell);
+      });
+    });
+    var seen = [];
+    for (var j = 0; j <= maskRow; j++) if (maskRow - j <= win) seen.push(j);
+    var detail = $("#mask-detail");
+    detail.innerHTML = "";
+    detail.appendChild(el("b", "", "위치 " + maskRow + " (" + MASK_TOKENS[maskRow].trim() + ")"));
+    detail.appendChild(el("p", "", "볼 수 있는 key는 " + seen.length + "개다. " + seen.map(function (k) { return MASK_TOKENS[k].trim(); }).join(" · ")));
+    detail.appendChild(el("p", "", "이 위치의 출력은 위 token들로만 계산된다. 그래서 뒤쪽 token을 바꿔도 이 위치의 logits는 변하지 않는다. attention_check.py가 이 성질을 검사한다."));
+    if (win < 7) detail.appendChild(el("p", "", "window " + win + "이면 자기 자신을 포함해 최대 " + (win + 1) + "개만 본다. 실제 S 층은 2,048 문맥에서 window 512다."));
+  }
+  $all("[data-win]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var full = button.getAttribute("data-win") === "full";
+      $("#mask-win").value = full ? "7" : "2";
+      $all("[data-win]").forEach(function (b) { b.setAttribute("aria-pressed", b === button ? "true" : "false"); });
+      renderMask();
+    });
+  });
+  $("#mask-win").addEventListener("input", function () {
+    var full = Number(this.value) >= 7;
+    $all("[data-win]").forEach(function (b) { b.setAttribute("aria-pressed", (b.getAttribute("data-win") === "full") === full ? "true" : "false"); });
+    renderMask();
+  });
+
+  // ---------------------------------------------------------------- resume simulator
+  function setupResume() {
+    var p = PROFILES[currentProfile];
+    var slider = $("#resume-cut");
+    slider.max = String(p.steps);
+    if (Number(slider.value) > p.steps) slider.value = String(Math.round(p.steps * 0.4));
+    renderResume();
+  }
+  function renderResume() {
+    var p = PROFILES[currentProfile];
+    var cut = Number($("#resume-cut").value);
+    var savingCrash = $("#resume-saving").checked;
+    $("#resume-cut-val").textContent = cut;
+    var last = Math.floor(cut / p.saveEvery) * p.saveEvery;
+    var brokenSave = savingCrash && cut % p.saveEvery === 0;
+    if (brokenSave) last = cut - p.saveEvery;
+    var finished = cut === p.steps && !brokenSave;
+    var lost = cut - last;
+    var line = $("#resume-timeline");
+    line.innerHTML = "";
+    var track = el("div", "track");
+    var keep = el("div", "keep");
+    keep.style.width = (last / p.steps * 100) + "%";
+    var lostBar = el("div", "lost");
+    lostBar.style.left = (last / p.steps * 100) + "%";
+    lostBar.style.width = (lost / p.steps * 100) + "%";
+    track.appendChild(keep);
+    track.appendChild(lostBar);
+    line.appendChild(track);
+    var tickEvery = p.saveEvery;
+    for (var s = tickEvery; s <= p.steps; s += tickEvery) {
+      var tick = el("div", "tick" + (brokenSave && s === cut ? " bad" : ""));
+      tick.style.left = (s / p.steps * 100) + "%";
+      line.appendChild(tick);
+      var label = el("div", "tick-l", String(s));
+      label.style.left = (s / p.steps * 100) + "%";
+      line.appendChild(label);
+    }
+    var marker = el("div", "cut", "✂");
+    marker.style.left = (cut / p.steps * 100) + "%";
+    line.appendChild(marker);
+    var verdict = $("#resume-verdict");
+    if (finished) {
+      verdict.innerHTML = "학습이 끝까지 저장됐다. 다시 실행하면 <code>Base already completed: " + p.steps + "</code>로 넘어간다.";
+    } else if (last <= 0) {
+      verdict.innerHTML = "완전한 checkpoint가 아직 없다. step 0부터 다시 학습한다. 잃은 step은 " + cut + "개다.";
+    } else {
+      verdict.innerHTML = (brokenSave ? "step " + cut + " checkpoint는 완료 표시가 없어 건너뛴다. " : "") +
+        "step " + last + "에서 이어 간다. 실행되는 인자는 <code>--resume-from-step=" + last + "</code>이고 다시 하는 step은 " + lost + "개다.";
+    }
+  }
+  $("#resume-cut").addEventListener("input", renderResume);
+  $("#resume-saving").addEventListener("change", renderResume);
+
+  // ---------------------------------------------------------------- next-token shift
+  var SHIFT_TOKENS = ["<bos>", "The", " sky", " is", " blue", " because", " of", " Rayleigh", " scattering"];
+  var shiftHot = -1;
+  function renderShift() {
+    var grid = $("#shift-grid");
+    var n = SHIFT_TOKENS.length - 1;
+    grid.style.setProperty("--n", String(n + 1));
+    grid.innerHTML = "";
+    function row(label, items, kind, offset) {
+      var r = el("div", "row");
+      r.appendChild(el("span", "lbl", label));
+      items.forEach(function (token, k) {
+        var i = k - offset;
+        var cls = "cell " + kind;
+        if (kind === "in" && shiftHot >= 0) cls += (i <= shiftHot ? " seen" : " dim") + (i === shiftHot ? " hot" : "");
+        if (kind === "tg" && shiftHot >= 0) cls += i === shiftHot ? " hot" : " dim";
+        var c = el("button", cls, token === null ? "" : token);
+        c.type = "button";
+        if (token === null) { c.style.visibility = "hidden"; c.tabIndex = -1; }
+        else {
+          c.addEventListener("mouseenter", function () { shiftHot = i; renderShiftNote(); updateShiftClasses(); });
+          c.addEventListener("focus", function () { shiftHot = i; renderShiftNote(); updateShiftClasses(); });
+          c.addEventListener("click", function () { shiftHot = i; renderShiftNote(); updateShiftClasses(); });
+        }
+        c.setAttribute("data-i", String(i));
+        c.setAttribute("data-kind", kind);
+        r.appendChild(c);
+      });
+      grid.appendChild(r);
+    }
+    row("row (T+1)", SHIFT_TOKENS, "row", 0);
+    row("inputs", SHIFT_TOKENS.slice(0, -1).concat([null]), "in", 0);
+    row("targets", [null].concat(SHIFT_TOKENS.slice(1)), "tg", 1);
+  }
+  function updateShiftClasses() {
+    $all("#shift-grid .cell").forEach(function (c) {
+      var i = Number(c.getAttribute("data-i"));
+      var kind = c.getAttribute("data-kind");
+      c.classList.remove("seen", "dim", "hot");
+      if (shiftHot < 0) return;
+      if (kind === "in") { c.classList.add(i <= shiftHot ? "seen" : "dim"); if (i === shiftHot) c.classList.add("hot"); }
+      if (kind === "tg") c.classList.add(i === shiftHot ? "hot" : "dim");
+    });
+  }
+  function renderShiftNote() {
+    if (shiftHot < 0 || shiftHot >= SHIFT_TOKENS.length - 1) return;
+    var context = SHIFT_TOKENS.slice(0, shiftHot + 1).join("").replace("<bos>", "⟨bos⟩");
+    $("#shift-note").innerHTML = "위치 " + shiftHot + "에서 모델은 <code>" + context.replace(/</g, "&lt;") + "</code>까지만 보고 다음 token <code>" + SHIFT_TOKENS[shiftHot + 1] + "</code>를 맞혀야 한다. 한 줄에서 " + (SHIFT_TOKENS.length - 1) + "개의 예측 문제가 동시에 나온다.";
+  }
+
+  // ---------------------------------------------------------------- gradient accumulation
+  var accumB = 1;
+  function renderAccum() {
+    var p = PROFILES[currentProfile];
+    var per = accumB * SEQ_LEN;
+    var steps = p.batch / per;
+    var out = $("#accum-out");
+    var blocks = $("#accum-blocks");
+    blocks.innerHTML = "";
+    if (!Number.isInteger(steps)) {
+      out.innerHTML = "total batch " + fmt(p.batch) + "가 " + fmt(per) + "로 나누어떨어지지 않는다. base_train의 assert에 걸린다.";
+      return;
+    }
+    out.innerHTML = '<dl class="facts">' + factsHTML([
+      ["total batch", fmt(p.batch) + " token", "optimizer step 한 번에 쓰는 양"],
+      ["microbatch", accumB + " × " + fmt(SEQ_LEN) + " = " + fmt(per), "한 번의 forward/backward"],
+      ["grad_accum_steps", String(steps), "loss를 이 수로 나눠 gradient를 더한다"],
+      ["사전학습 전체 forward", fmt(steps * p.steps), p.steps + " step × " + steps]
+    ]) + "</dl>";
+    for (var i = 0; i < steps; i++) {
+      var b = el("span", "", String(i + 1));
+      b.title = "microbatch " + (i + 1);
+      blocks.appendChild(b);
+    }
+    var opt = el("span", "opt", "↑");
+    opt.title = "optimizer.step()";
+    blocks.appendChild(opt);
+  }
+  $all("#accum-seg button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      accumB = Number(button.getAttribute("data-b"));
+      $all("#accum-seg button").forEach(function (b) { b.setAttribute("aria-pressed", b === button ? "true" : "false"); });
+      renderAccum();
+    });
+  });
+
+  // ---------------------------------------------------------------- bpb
+  function renderBpb() {
+    var loss = Number($("#bpb-loss").value);
+    var bpt = Number($("#bpb-bytes").value);
+    $("#bpb-loss-val").textContent = loss.toFixed(2);
+    $("#bpb-bytes-val").textContent = bpt.toFixed(1);
+    var bpb = loss / (Math.LN2 * bpt);
+    $("#bpb-out").innerHTML = factsHTML([
+      ["token당 bits", (loss / Math.LN2).toFixed(3), "nats ÷ ln 2"],
+      ["val_bpb", bpb.toFixed(3), "bits ÷ token당 byte"],
+      ["perplexity", Math.exp(loss) < 1e6 ? Math.exp(loss).toFixed(1) : Math.exp(loss).toExponential(2), "e^loss · 토크나이저에 따라 달라짐"],
+      ["무작위 추측 대비", "vocab 4,096이면 loss " + Math.log(4096).toFixed(2), "ln(vocab)에서 시작해 내려간다"]
+    ]);
+  }
+  $("#bpb-loss").addEventListener("input", renderBpb);
+  $("#bpb-bytes").addEventListener("input", renderBpb);
+
+  // ---------------------------------------------------------------- SFT mask
+  var SFT_TOKENS = [
+    ["<|bos|>", 0, true, "문서 시작 token. loss 없음"],
+    ["<|user_start|>", 0, true, "사용자 차례 시작. 사용자 쪽은 모두 loss 없음"],
+    ["What", 0, false, "사용자 입력"], [" is", 0, false, "사용자 입력"], [" 12", 0, false, "사용자 입력"], [" *", 0, false, "사용자 입력"], [" 3", 0, false, "사용자 입력"], ["?", 0, false, "사용자 입력"],
+    ["<|user_end|>", 0, true, "사용자 차례 끝"],
+    ["<|assistant_start|>", 0, true, "assistant 차례 시작. 프롬프트가 넣어 주는 token이라 loss 없음"],
+    ["Let", 1, false, "assistant가 써야 하는 글. loss 계산"], [" me", 1, false, "assistant 글"], [" compute", 1, false, "assistant 글"], [".", 1, false, "assistant 글"],
+    ["<|python_start|>", 1, true, "도구 호출 시작도 모델이 스스로 생성해야 한다. loss 계산"],
+    ["12", 1, false, "모델이 쓰는 식"], ["*", 1, false, "모델이 쓰는 식"], ["3", 1, false, "모델이 쓰는 식"],
+    ["<|python_end|>", 1, true, "도구 호출 끝. loss 계산"],
+    ["<|output_start|>", 0, true, "여기부터는 Engine이 계산해서 끼워 넣는다. loss 없음"],
+    ["36", 0, false, "계산기 결과. 모델이 만든 것이 아니라 loss 없음"],
+    ["<|output_end|>", 0, true, "도구 결과 끝. loss 없음"],
+    [" The", 1, false, "assistant 글"], [" answer", 1, false, "assistant 글"], [" is", 1, false, "assistant 글"], [" 36", 1, false, "assistant 글"], [".", 1, false, "assistant 글"],
+    ["<|assistant_end|>", 1, true, "답을 언제 끝낼지도 배워야 하므로 loss 계산"]
+  ];
+  function renderSft() {
+    var only = $("#sft-only").checked;
+    var box = $("#sft-chips");
+    box.innerHTML = "";
+    var on = 0;
+    SFT_TOKENS.forEach(function (token, index) {
+      if (token[1]) on++;
+      var cls = "chip" + (token[2] ? " special" : "") + (only ? (token[1] ? " m1" : " m0") : "");
+      var chip = el("button", cls, token[0]);
+      chip.type = "button";
+      chip.style.cursor = "pointer";
+      chip.setAttribute("aria-label", token[0] + ", mask " + token[1]);
+      chip.addEventListener("click", function () {
+        $("#sft-detail").innerHTML = "<code>" + token[0].replace(/</g, "&lt;") + "</code> · mask <b>" + token[1] + "</b> · " + token[3];
+        $all("#sft-chips .chip").forEach(function (c, k) { c.classList.toggle("hot", k === index); });
+      });
+      box.appendChild(chip);
+    });
+    $("#sft-stats").innerHTML = "<span>전체 token <b>" + SFT_TOKENS.length + "</b></span><span>loss 계산 <b>" + on + "</b></span><span>제외 <b>" + (SFT_TOKENS.length - on) + "</b></span><span style=\"color:var(--muted)\">token 분할은 설명용이고 실제 BPE 결과와 다를 수 있다.</span>";
+  }
+  $("#sft-only").addEventListener("change", renderSft);
+
+  // ---------------------------------------------------------------- RL advantage
+  var rlN = 4;
+  var rlRewards = [0, 1, 0, 1];
+  function rollRewards() {
+    var p = Number($("#rl-p").value);
+    rlRewards = [];
+    for (var i = 0; i < rlN; i++) rlRewards.push(Math.random() < p ? 1 : 0);
+  }
+  function renderRl() {
+    var p = Number($("#rl-p").value);
+    $("#rl-p-val").textContent = p.toFixed(2);
+    var samples = $("#rl-samples");
+    samples.innerHTML = "";
+    rlRewards.forEach(function (r, i) {
+      var b = el("button", r ? "ok" : "", r ? "✓" : "✗");
+      b.type = "button";
+      b.setAttribute("aria-label", "답 " + (i + 1) + (r ? " 정답" : " 오답") + ". 눌러서 바꾸기");
+      b.addEventListener("click", function () { rlRewards[i] = rlRewards[i] ? 0 : 1; renderRl(); });
+      samples.appendChild(b);
+    });
+    var mean = rlRewards.reduce(function (a, b) { return a + b; }, 0) / rlRewards.length;
+    var adv = rlRewards.map(function (r) { return r - mean; });
+    var chart = $("#rl-adv");
+    chart.innerHTML = "";
+    chart.appendChild(el("div", "zero"));
+    adv.forEach(function (a) {
+      var col = el("div", "col");
+      var bar = el("b", a >= 0 ? "pos" : "neg");
+      bar.style.height = Math.abs(a) * 50 + "%";
+      bar.title = a.toFixed(3);
+      col.appendChild(bar);
+      chart.appendChild(col);
+    });
+    var signal = 1 - Math.pow(p, rlN) - Math.pow(1 - p, rlN);
+    var nonzero = adv.some(function (a) { return Math.abs(a) > 1e-9; });
+    $("#rl-out").innerHTML =
+      "reward 평균 <b>" + mean.toFixed(3) + "</b> · advantage <code>[" + adv.map(function (a) { return (a >= 0 ? "+" : "") + a.toFixed(2); }).join(", ") + "]</code><br>" +
+      (nonzero ? "이 문제는 학습 신호가 있다. 맞힌 답의 token 확률은 올라가고 틀린 답은 내려간다." : "모든 답의 reward가 같아 advantage가 0이다. 이 문제로는 아무것도 배우지 않는다.") +
+      "<br>정답 확률이 p일 때 답 " + rlN + "개 중 학습 신호가 생길 확률은 <b>" + (signal * 100).toFixed(1) + "%</b>다(1 − pⁿ − (1 − p)ⁿ).";
+  }
+  $all("#rl-n button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      rlN = Number(button.getAttribute("data-n"));
+      $all("#rl-n button").forEach(function (b) { b.setAttribute("aria-pressed", b === button ? "true" : "false"); });
+      rollRewards();
+      renderRl();
+    });
+  });
+  $("#rl-p").addEventListener("input", renderRl);
+  $("#rl-roll").addEventListener("click", function () { rollRewards(); renderRl(); });
+
+  // ---------------------------------------------------------------- pass@k
+  function renderPassK() {
+    var p = Number($("#pk-p").value);
+    $("#pk-p-val").textContent = p.toFixed(2);
+    var svg = $("#pk-svg");
+    var W = 560, H = 220, L = 46, R = 16, T = 14, B = 34;
+    var xs = function (k) { return L + (k - 1) / 7 * (W - L - R); };
+    var ys = function (v) { return T + (1 - v) * (H - T - B); };
+    var parts = [];
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
+      parts.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" stroke="#e1e4e8"/>');
+      parts.push('<text x="' + (L - 8) + '" y="' + (ys(v) + 4) + '" text-anchor="end">' + Math.round(v * 100) + '%</text>');
+    });
+    var points = [];
+    for (var k = 1; k <= 8; k++) {
+      var v = 1 - Math.pow(1 - p, k);
+      points.push(xs(k) + "," + ys(v));
+      parts.push('<text x="' + xs(k) + '" y="' + (H - 12) + '" text-anchor="middle">k=' + k + "</text>");
+    }
+    parts.push('<polyline points="' + points.join(" ") + '" fill="none" stroke="#2f5d62" stroke-width="3" stroke-linejoin="round"/>');
+    for (var j = 1; j <= 8; j++) {
+      var val = 1 - Math.pow(1 - p, j);
+      parts.push('<circle cx="' + xs(j) + '" cy="' + ys(val) + '" r="5" fill="' + (j === 1 ? "#b9561f" : "#2f5d62") + '"><title>pass@' + j + " = " + (val * 100).toFixed(1) + "%</title></circle>");
+    }
+    parts.push('<text x="' + (xs(1) + 8) + '" y="' + (ys(p) - 10) + '" style="fill:#b9561f">pass@1 = ' + (p * 100).toFixed(0) + "% (노트북 평가)</text>");
+    parts.push('<text x="' + (xs(8) - 4) + '" y="' + (ys(1 - Math.pow(1 - p, 8)) - 10) + '" text-anchor="end" style="fill:#24494d">pass@8 = ' + ((1 - Math.pow(1 - p, 8)) * 100).toFixed(0) + "%</text>");
+    svg.innerHTML = parts.join("");
+  }
+  $("#pk-p").addEventListener("input", renderPassK);
+
+  // ---------------------------------------------------------------- sampling
+  var SAMPLE_WORDS = [[" blue", 4.0], [" clear", 2.6], [" dark", 2.2], [" falling", 1.0], [" green", 0.6], [" a", 0.4], [" made", 0.1], [" not", -0.3]];
+  function sampleProbs(t, k) {
+    var ranked = SAMPLE_WORDS.map(function (w, i) { return { i: i, logit: w[1] }; }).sort(function (a, b) { return b.logit - a.logit; });
+    var probs = SAMPLE_WORDS.map(function () { return 0; });
+    if (t === 0) { probs[ranked[0].i] = 1; return probs; }
+    var kept = ranked.slice(0, k);
+    var maxLogit = kept[0].logit / t;
+    var exps = kept.map(function (r) { return Math.exp(r.logit / t - maxLogit); });
+    var sum = exps.reduce(function (a, b) { return a + b; }, 0);
+    kept.forEach(function (r, idx) { probs[r.i] = exps[idx] / sum; });
+    return probs;
+  }
+  function renderSampling() {
+    var t = Number($("#smp-t").value);
+    var k = Number($("#smp-k").value);
+    $("#smp-t-val").textContent = t.toFixed(2);
+    $("#smp-k-val").textContent = String(k);
+    var probs = sampleProbs(t, k);
+    var bars = $("#smp-bars");
+    bars.innerHTML = "";
+    SAMPLE_WORDS.forEach(function (word, i) {
+      var row = el("div", "bar-row" + (probs[i] === 0 ? " cut" : ""));
+      row.appendChild(el("span", "w", word[0]));
+      var track = el("div", "track");
+      var fill = el("div", "fill");
+      fill.style.width = (probs[i] * 100).toFixed(1) + "%";
+      track.appendChild(fill);
+      row.appendChild(track);
+      row.appendChild(el("span", "p", (probs[i] * 100).toFixed(1) + "%"));
+      bars.appendChild(row);
+    });
+    return probs;
+  }
+  function drawSamples() {
+    var probs = renderSampling();
+    var out = $("#smp-out");
+    out.innerHTML = "";
+    for (var n = 0; n < 20; n++) {
+      var r = Math.random();
+      var acc = 0;
+      var pick = 0;
+      for (var i = 0; i < probs.length; i++) { acc += probs[i]; if (r <= acc) { pick = i; break; } }
+      out.appendChild(el("span", "chip c" + (pick % 6), "The sky is" + SAMPLE_WORDS[pick][0]));
+    }
+  }
+  $("#smp-t").addEventListener("input", renderSampling);
+  $("#smp-k").addEventListener("input", renderSampling);
+  $("#smp-draw").addEventListener("click", drawSamples);
+
+  // ---------------------------------------------------------------- KV cache
+  function renderKV() {
+    var p = PROFILES[currentProfile];
+    var prompt = Number($("#kv-p").value);
+    var gen = Number($("#kv-n").value);
+    $("#kv-p-val").textContent = String(prompt);
+    $("#kv-n-val").textContent = String(gen);
+    var without = 0;
+    for (var i = 0; i < gen; i++) without += prompt + i;
+    var withCache = prompt + gen - 1;
+    var bars = $("#kv-bars");
+    bars.innerHTML = "";
+    [["cache 없음", without], ["cache 있음", withCache]].forEach(function (item) {
+      var row = el("div", "bar-row");
+      row.appendChild(el("span", "w", item[0]));
+      var track = el("div", "track");
+      var fill = el("div", "fill");
+      fill.style.width = (item[1] / without * 100).toFixed(2) + "%";
+      if (item[0] === "cache 없음") fill.style.background = "#b9561f";
+      track.appendChild(fill);
+      row.appendChild(track);
+      row.appendChild(el("span", "p", fmt(item[1])));
+      bars.appendChild(row);
+    });
+    var perToken = p.kvFp32 * p.dtypeBytes / 4;
+    $("#kv-out").innerHTML = factsHTML([
+      ["모델에 넣는 token 수", fmt(withCache) + " vs " + fmt(without), (without / withCache).toFixed(1) + "배 차이"],
+      ["token당 KV cache", bytesHuman(perToken), p.depth + "층 × K,V × " + p.nHead + " head × " + p.headDim + " × " + p.dtype],
+      ["이 대화의 KV cache", bytesHuman(perToken * (prompt + gen)), (prompt + gen) + " token, 답 1개 기준"]
+    ]);
+  }
+  $("#kv-p").addEventListener("input", renderKV);
+  $("#kv-n").addEventListener("input", renderKV);
+
+  // ---------------------------------------------------------------- experiment record
+  var REC_FIELDS = ["rec-id", "rec-date", "rec-base", "rec-run", "rec-change", "rec-hyp", "rec-b1", "rec-b2", "rec-speed", "rec-gsm", "rec-note"];
+  function v(id) { return $("#" + id).value.trim() || "미측정"; }
+  function renderRecord() {
+    var p = PROFILES[currentProfile];
+    var lines = [
+      "## " + v("rec-id") + " — " + v("rec-change"),
+      "",
+      "- 날짜: " + v("rec-date"),
+      "- 기준 실행: " + v("rec-base") + " → 새 실행: " + v("rec-run"),
+      "- 코드 커밋: " + COMMIT.slice(0, 7),
+      "- 프로필: " + currentProfile + " (depth " + p.depth + ", vocab " + fmt(p.vocab) + ", 사전학습 " + fmt(p.steps * p.batch) + " token, " + p.dtype + ")",
+      "- 바꾼 것: " + v("rec-change") + " (나머지 조건 동일)",
+      "- 가설: " + v("rec-hyp"),
+      "",
+      "| 지표 | 기준 | 새 실행 |",
+      "|---|---|---|",
+      "| val_bpb | " + v("rec-b1") + " | " + v("rec-b2") + " |",
+      "",
+      "- tok/s · 최대 VRAM: " + v("rec-speed"),
+      "- GSM8K (SFT / RL): " + v("rec-gsm"),
+      "- 관찰과 해석: " + v("rec-note"),
+      "- 확인하지 못한 것: "
+    ];
+    $("#rec-out").textContent = lines.join("\n");
+  }
+  $("#rec-date").value = new Date().toISOString().slice(0, 10);
+  REC_FIELDS.forEach(function (id) { $("#" + id).addEventListener("input", renderRecord); });
+  $("#rec-copy").addEventListener("click", function () {
+    var textValue = $("#rec-out").textContent;
+    var msg = $("#rec-copy-msg");
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(textValue).then(function () { msg.textContent = "복사했다."; }, function () { msg.textContent = "복사하지 못했다. 위 글을 직접 선택해 복사한다."; });
+    } else {
+      var range = document.createRange();
+      range.selectNodeContents($("#rec-out"));
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+      msg.textContent = ok ? "복사했다." : "글을 선택해 두었다. Ctrl+C로 복사한다.";
+    }
+  });
+
+  // ---------------------------------------------------------------- initial render
+  renderProfileSegs();
+  renderProfile();
+  showPipe(0);
+  retrainBPE();
+  $("#bpe-merges").value = "0";
+  renderBPE();
+  renderTracer();
+  renderMask();
+  setupResume();
+  renderShift();
+  renderAccum();
+  renderBpb();
+  renderSft();
+  renderRl();
+  renderPassK();
+  renderSampling();
+  renderKV();
+  renderRecord();
+})();
+</script>
+</body>
+</html>
+
