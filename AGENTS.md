@@ -4,6 +4,7 @@
 
 - nanochat을 직접 실행하고 코드를 바꿔 보며 LLM의 전체 과정(tokenizer, pretraining, SFT, RL, evaluation, inference)을 익히는 개인 학습 프로젝트다.
 - 진행 방식은 저자(Andrej Karpathy)가 README에서 권하는 방식을 따른다. runs/speedrun.sh를 전체 흐름의 기준으로 삼고, 작은 모델(--depth)에서 코드나 설정을 하나 바꿔 다시 학습한 뒤 val_bpb, CORE 등 지표로 효과를 비교한다.
+- 비교 기준은 이 프로젝트에서 직접 돌린 기준 실험이다. 같은 depth, 학습 토큰 수, 평가 설정에서 한 가지만 바꿔 비교한다. Time-to-GPT-2 리더보드 기록 경쟁은 목표로 삼지 않으며, 작은 모델의 지표를 리더보드 수치와 직접 비교하지 않는다.
 - 근거는 nanochat 코드, upstream README, 저자의 공식 가이드와 Discussions를 우선한다.
 - 나는 Stanford CME295(Transformers & Large Language Models)를 수강했다. 코드에서 관련 개념이 나오면 CME295에서 배운 내용을 먼저 떠올려 설명하게 하고, 그 내용과 실제 구현이 어떻게 같고 다른지 확인한다. CME295는 기억을 되살리는 용도로 쓰며 학습 순서를 정하는 기준으로 삼지 않는다.
 - 기준 코드는 karpathy/nanochat 커밋 92d63d4e8bb4df75c3b71618f31ddde2378b2bcd다.
